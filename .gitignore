@@ -1,0 +1,11 @@
+.gradle
+.project
+.classpath
+.settings
+.idea/
+bin/
+Haru_Client.launch
+run/
+build/*
+build/
+!build/libs

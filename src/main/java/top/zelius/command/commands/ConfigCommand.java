@@ -1,0 +1,85 @@
+package top.zelius.command.commands;
+
+import java.awt.Desktop;
+import java.io.File;
+import java.io.IOException;
+
+import top.zelius.Tempu;
+import top.zelius.command.Command;
+import top.zelius.config.Config;
+
+public class ConfigCommand extends Command {
+
+	public ConfigCommand() {
+		super("Config", "Save or load your config", "cfg", ".cfg load/save <name>");
+	}
+
+	@Override
+	public void onExecute(String[] args) {
+		if (Tempu.instance.getHudConfig() != null) {
+	        Tempu.instance.getHudConfig().saveHud();
+	        Tempu.instance.getConfigManager().save();
+	    }
+	    
+	    if (args.length == 1) {
+	        if (args[0].equalsIgnoreCase("list")) {
+	            this.listConfigs();
+	        } else if (args[0].equalsIgnoreCase("folder") || args[0].equalsIgnoreCase("open")) {
+                try {
+                    Desktop desktop = Desktop.getDesktop();
+                    File dirToOpen = new File(String.valueOf(Tempu.instance.getConfigManager().configDirectory));
+                    desktop.open(dirToOpen);
+                } catch (IllegalArgumentException | IOException ex) {
+                }
+	        }
+	    } else if (args.length == 2) {
+	        if (args[0].equalsIgnoreCase("load")) {
+	            boolean found = false;
+	            for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
+	                if (config.getName().equalsIgnoreCase(args[1])) {
+	                    found = true;
+	                    Tempu.instance.getConfigManager().setConfig(config);
+	                    this.sendChat(getColor("Gray") + " Loaded config!");
+	                    break;
+	                }
+	            }
+	            
+	            if (!found) {
+	                this.sendChat(getColor("Red") + " Unable to find a config with the name " + args[1]);
+	            }
+
+	        } else if (args[0].equalsIgnoreCase("save")) {
+	            Tempu.instance.getConfigManager().copyConfig(Tempu.instance.getConfigManager().getConfig(),
+	                    args[1] + ".json");
+
+	            this.sendChat(getColor("Gray") + " Saved as " + args[1] + "!");
+	            Tempu.instance.getConfigManager().discoverConfigs();
+	            
+	        } else if (args[0].equalsIgnoreCase("remove")) {
+	            boolean found = false;
+	            for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
+	                if (config.getName().equalsIgnoreCase(args[1])) {
+	                    Tempu.instance.getConfigManager().deleteConfig(config);
+	                    found = true;
+	                    this.sendChat(getColor("Gray") + " Removed " + args[1] + " successfully!");
+	                    break;
+	                }
+	            }
+	            
+	            if (!found) {
+	                this.sendChat(getColor("Red") + " Failed to delete " + args[1]);
+	            }
+	        } else {
+	            this.sendChat(getColor("Red") + " Syntax Error.");
+	            this.sendChat(getColor("Red") + " Use: .config remove <config name>");
+	        }
+	    }
+	}
+	
+	private void listConfigs() {
+		this.sendChat(getColor("Green") + " Available configs: ");
+		for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
+			this.sendChat(" " + getColor("Gray") + config.getName());
+		}
+	}
+}
