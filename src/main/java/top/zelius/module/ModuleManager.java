@@ -72,6 +72,7 @@ public class ModuleManager implements Loona {
         new Ambience(),
         new Fullbright(),
         new FreeLook(),
+        new Freecam(),
         new ClickGui(),
         new HUD(),
         new CpsDisplay(),
