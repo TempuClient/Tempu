@@ -78,6 +78,7 @@ public class ModuleManager implements Loona {
         new Trajectories(),
         new Nametags(),
         new ESP(),
+        new DragonEggTracer(),
 
         //
         new Tweaks()
