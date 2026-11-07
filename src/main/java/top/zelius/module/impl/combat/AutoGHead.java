@@ -38,6 +38,9 @@ public class AutoGHead extends Module {
     if (!PlayerUtil.inGame())
       return;
 
+    if (mc.thePlayer.getAbsorptionAmount() > 0)
+      return;
+
     if (mc.thePlayer.getHealth() >= health.getInput())
       return;
 

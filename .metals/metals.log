@@ -1,0 +1,274 @@
+2026.11.07 08:42:04 INFO  Started: Metals version 1.6.9 in folders '/home/zeliusdev/Projects/Tempu' for client Neovim 0.12.6+v0.12.6.[0m
+2026.11.07 08:42:04 INFO  Memory monitor started[0m
+2026.11.07 08:42:04 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.[0m
+2026.11.07 08:42:05 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:05 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:07 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:16 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:42:16 INFO  running '/home/zeliusdev/Projects/Tempu/gradlew --stacktrace --console=plain --init-script /tmp/metals12777977823184262355/init-script.gradle bloopInstall'[0m
+2026.11.07 08:42:16 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:16 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 ERROR FAILURE: Build failed with an exception.[0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 ERROR * What went wrong:[0m
+2026.11.07 08:42:16 ERROR Could not create service of type ScriptPluginFactory using BuildScopeServices.createScriptPluginFactory().[0m
+2026.11.07 08:42:16 ERROR > Could not create service of type PluginResolutionStrategyInternal using BuildScopeServices.createPluginResolutionStrategy().[0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 INFO  [0m
+2026.11.07 08:42:16 ERROR * Try:[0m
+2026.11.07 08:42:16 INFO  BUILD FAILED in 0s[0m
+2026.11.07 08:42:16 ERROR Run with --info or --debug option to get more log output. Run with --scan to get full insights.[0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 ERROR * Exception is:[0m
+2026.11.07 08:42:16 ERROR org.gradle.internal.service.ServiceCreationException: Could not create service of type ScriptPluginFactory using BuildScopeServices.createScriptPluginFactory().[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryMethodService.invokeMethod(DefaultServiceRegistry.java:816)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.create(DefaultServiceRegistry.java:767)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$ManagedObjectServiceProvider.getInstance(DefaultServiceRegistry.java:571)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$SingletonService.get(DefaultServiceRegistry.java:628)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.assembleParameters(DefaultServiceRegistry.java:780)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.create(DefaultServiceRegistry.java:766)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$ManagedObjectServiceProvider.getInstance(DefaultServiceRegistry.java:571)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$SingletonService.get(DefaultServiceRegistry.java:628)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.assembleParameters(DefaultServiceRegistry.java:780)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.create(DefaultServiceRegistry.java:766)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$ManagedObjectServiceProvider.getInstance(DefaultServiceRegistry.java:571)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$SingletonService.get(DefaultServiceRegistry.java:628)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.find(DefaultServiceRegistry.java:295)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.get(DefaultServiceRegistry.java:284)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.get(DefaultServiceRegistry.java:279)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.initialization.DefaultGradleLauncherFactory.doNewInstance(DefaultGradleLauncherFactory.java:179)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.initialization.DefaultGradleLauncherFactory.newInstance(DefaultGradleLauncherFactory.java:108)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.exec.InProcessBuildActionExecuter.execute(InProcessBuildActionExecuter.java:40)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.exec.InProcessBuildActionExecuter.execute(InProcessBuildActionExecuter.java:31)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.exec.BuildTreeScopeBuildActionExecuter.execute(BuildTreeScopeBuildActionExecuter.java:39)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.exec.BuildTreeScopeBuildActionExecuter.execute(BuildTreeScopeBuildActionExecuter.java:25)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ContinuousBuildActionExecuter.execute(ContinuousBuildActionExecuter.java:80)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ContinuousBuildActionExecuter.execute(ContinuousBuildActionExecuter.java:53)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ServicesSetupBuildActionExecuter.execute(ServicesSetupBuildActionExecuter.java:61)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ServicesSetupBuildActionExecuter.execute(ServicesSetupBuildActionExecuter.java:34)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.GradleThreadBuildActionExecuter.execute(GradleThreadBuildActionExecuter.java:36)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.GradleThreadBuildActionExecuter.execute(GradleThreadBuildActionExecuter.java:25)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ParallelismConfigurationBuildActionExecuter.execute(ParallelismConfigurationBuildActionExecuter.java:43)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.ParallelismConfigurationBuildActionExecuter.execute(ParallelismConfigurationBuildActionExecuter.java:29)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.StartParamsValidatingActionExecuter.execute(StartParamsValidatingActionExecuter.java:64)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.StartParamsValidatingActionExecuter.execute(StartParamsValidatingActionExecuter.java:29)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.SessionFailureReportingActionExecuter.execute(SessionFailureReportingActionExecuter.java:59)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.SessionFailureReportingActionExecuter.execute(SessionFailureReportingActionExecuter.java:44)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.SetupLoggingActionExecuter.execute(SetupLoggingActionExecuter.java:46)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.tooling.internal.provider.SetupLoggingActionExecuter.execute(SetupLoggingActionExecuter.java:30)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.ExecuteBuild.doBuild(ExecuteBuild.java:67)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:36)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.WatchForDisconnection.execute(WatchForDisconnection.java:37)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.ResetDeprecationLogger.execute(ResetDeprecationLogger.java:26)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.RequestStopIfSingleUsedDaemon.execute(RequestStopIfSingleUsedDaemon.java:34)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.ForwardClientInput$2.call(ForwardClientInput.java:74)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.ForwardClientInput$2.call(ForwardClientInput.java:72)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.util.Swapper.swap(Swapper.java:38)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.ForwardClientInput.execute(ForwardClientInput.java:72)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.LogAndCheckHealth.execute(LogAndCheckHealth.java:55)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.LogToClient.doBuild(LogToClient.java:62)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:36)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.EstablishBuildEnvironment.doBuild(EstablishBuildEnvironment.java:82)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:36)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:122)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy$1.run(StartBuildOrRespondWithBusy.java:50)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.launcher.daemon.server.DaemonStateCoordinator$1.run(DaemonStateCoordinator.java:295)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:63)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.concurrent.ManagedExecutorImpl$1.run(ManagedExecutorImpl.java:46)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.concurrent.ThreadFactoryImpl$ManagedThreadRunnable.run(ThreadFactoryImpl.java:55)[0m
+2026.11.07 08:42:16 ERROR Caused by: org.gradle.internal.service.ServiceCreationException: Could not create service of type PluginResolutionStrategyInternal using BuildScopeServices.createPluginResolutionStrategy().[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryMethodService.invokeMethod(DefaultServiceRegistry.java:816)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.create(DefaultServiceRegistry.java:767)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$ManagedObjectServiceProvider.getInstance(DefaultServiceRegistry.java:571)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$SingletonService.get(DefaultServiceRegistry.java:628)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.assembleParameters(DefaultServiceRegistry.java:780)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryService.create(DefaultServiceRegistry.java:766)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$ManagedObjectServiceProvider.getInstance(DefaultServiceRegistry.java:571)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$SingletonService.get(DefaultServiceRegistry.java:628)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.find(DefaultServiceRegistry.java:295)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.get(DefaultServiceRegistry.java:284)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry.get(DefaultServiceRegistry.java:279)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.scopes.BuildScopeServices.defaultScriptPluginFactory(BuildScopeServices.java:301)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.scopes.BuildScopeServices.createScriptPluginFactory(BuildScopeServices.java:293)[0m
+2026.11.07 08:42:16 ERROR 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:73)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.ReflectionBasedServiceMethod.invoke(ReflectionBasedServiceMethod.java:35)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryMethodService.invokeMethod(DefaultServiceRegistry.java:814)[0m
+2026.11.07 08:42:16 ERROR 	... 61 more[0m
+2026.11.07 08:42:16 ERROR Caused by: org.gradle.api.GradleException: Could not generate a proxy class for class org.gradle.plugin.management.internal.DefaultPluginResolutionStrategy.[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.api.internal.AbstractClassGenerator.generateUnderLock(AbstractClassGenerator.java:228)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.api.internal.AbstractClassGenerator.generate(AbstractClassGenerator.java:80)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.api.internal.ClassGeneratorBackedInstantiator.newInstance(ClassGeneratorBackedInstantiator.java:36)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.plugin.internal.PluginUsePluginServiceRegistry$BuildScopeServices.createPluginResolutionStrategy(PluginUsePluginServiceRegistry.java:106)[0m
+2026.11.07 08:42:16 ERROR 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:73)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.ReflectionBasedServiceMethod.invoke(ReflectionBasedServiceMethod.java:35)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.service.DefaultServiceRegistry$FactoryMethodService.invokeMethod(DefaultServiceRegistry.java:814)[0m
+2026.11.07 08:42:16 ERROR 	... 77 more[0m
+2026.11.07 08:42:16 ERROR Caused by: java.lang.NoSuchMethodError: 'java.lang.Class sun.misc.Unsafe.defineClass(java.lang.String, byte[], int, int, java.lang.ClassLoader, java.security.ProtectionDomain)'[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.internal.classloader.ClassLoaderUtils.define(ClassLoaderUtils.java:104)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.model.internal.asm.AsmClassGenerator.define(AsmClassGenerator.java:58)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.model.internal.asm.AsmClassGenerator.define(AsmClassGenerator.java:54)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.api.internal.AsmBackedClassGenerator$ClassBuilderImpl.generate(AsmBackedClassGenerator.java:967)[0m
+2026.11.07 08:42:16 ERROR 	at org.gradle.api.internal.AbstractClassGenerator.generateUnderLock(AbstractClassGenerator.java:226)[0m
+2026.11.07 08:42:16 ERROR 	... 84 more[0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 ERROR [0m
+2026.11.07 08:42:16 ERROR * Get more help at https://help.gradle.org[0m
+2026.11.07 08:42:16 INFO  time: ran 'gradle bloopInstall' in 0.72s[0m
+2026.11.07 08:42:16 ERROR Gradle command failed: /home/zeliusdev/Projects/Tempu/gradlew --stacktrace --console=plain --init-script /tmp/metals12777977823184262355/init-script.gradle bloopInstall[0m
+2026.11.07 08:42:16 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:42:17 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:19 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:19 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:21 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:42:21 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:21 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:23 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+Nov 07, 2026 8:42:24 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 18
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:25 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:25 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:25 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:25 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:38 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:38 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:38 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:38 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:42:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:12 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:14 INFO  Shutting down server[0m
+2026.11.07 08:43:14 INFO  Memory monitor stopped[0m
+2026.11.07 08:43:14 INFO  shutting down Metals[0m
+2026.11.07 08:43:23 INFO  Started: Metals version 1.6.9 in folders '/home/zeliusdev/Projects/Tempu' for client Neovim 0.12.6+v0.12.6.[0m
+2026.11.07 08:43:23 INFO  Memory monitor started[0m
+2026.11.07 08:43:23 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.[0m
+2026.11.07 08:43:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:24 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:24 INFO  skipping build import with status 'Failed'[0m
+2026.11.07 08:43:24 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:43:25 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:27 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:53 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:43:53 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:43:53 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:44:28 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:45:07 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:41 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:46:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:41 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:43 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:44 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:46:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:28 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:48:29 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:29 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:29 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:33 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:34 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:36 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:44 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:44 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:45 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:45 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:56 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:48:56 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:56 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:56 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:48:58 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:31 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:50:31 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:31 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:31 INFO  Shutting down server[0m
+2026.11.07 08:50:31 INFO  Memory monitor stopped[0m
+2026.11.07 08:50:31 INFO  shutting down Metals[0m
+2026.11.07 08:50:49 INFO  Started: Metals version 1.6.9 in folders '/home/zeliusdev/Projects/Tempu' for client Neovim 0.12.6+v0.12.6.[0m
+2026.11.07 08:50:49 INFO  Memory monitor started[0m
+2026.11.07 08:50:50 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.[0m
+2026.11.07 08:50:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:51 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:51 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:51 INFO  skipping build import with status 'Failed'[0m
+2026.11.07 08:50:51 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:50:53 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:53 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:54 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:55 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:50:58 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:14 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:19 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:51:19 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:19 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:19 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:21 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:30 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:51:30 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:30 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:33 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:33 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:43 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:43 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:45 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:45 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:46 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:46 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:46 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:46 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:46 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:47 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:49 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:51:51 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:50 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:51 WARN  no build target for: /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java[0m
+2026.11.07 08:51:51 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:51:52 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:52:00 INFO  no build target found for /home/zeliusdev/Projects/Tempu/src/main/java/top/zelius/Tempu.java. Using fallback presentation compiler.[0m
+2026.11.07 08:52:00 INFO  Shutting down server[0m
+2026.11.07 08:52:00 INFO  Memory monitor stopped[0m
+2026.11.07 08:52:00 INFO  shutting down Metals[0m

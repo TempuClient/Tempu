@@ -1,14 +1,19 @@
 buildscript {
     repositories {
         mavenCentral()
-        maven { url = 'http://files.minecraftforge.net/maven' }
-        maven { url = 'https://repo.spongepowered.org/maven' }
+        maven {
+            url = 'https://maven.minecraftforge.net/'
+        }
+        maven {
+            url = 'https://repo.spongepowered.org/maven'
+        }
     }
+
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
         classpath 'com.github.jengelman.gradle.plugins:shadow:2.0.1'
         classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
-        classpath "org.projectlombok:lombok:1.18.34"
+        classpath 'org.projectlombok:lombok:1.18.34'
     }
 }
 
@@ -33,12 +38,14 @@ minecraft {
     runDir = "run"
 
     mappings = "stable_20"
-    clientJvmArgs += '-Dfml.coreMods.load=cc.unknown.mixin.MixinLoader'
+
+    clientJvmArgs += '-Dfml.coreMods.load=top.zelius.mixin.MixinLoader'
 }
 
 mixin {
-	disableRefMapWarning = true
+    disableRefMapWarning = true
     defaultObfuscationEnv searge
+
     sourceSets {
         main {
             ext.refMap = 'mixins.tempu.refmap.json'
@@ -48,7 +55,10 @@ mixin {
 
 repositories {
     mavenCentral()
-    maven { url = 'https://repo.spongepowered.org/maven' }
+
+    maven {
+        url = 'https://repo.spongepowered.org/maven'
+    }
 }
 
 configurations {
@@ -58,11 +68,10 @@ configurations {
 
 dependencies {
     implementation group: 'commons-io', name: 'commons-io', version: '2.11.0'
-    //embed(fileTree(include: ["*.jar"], dir: "libs"))
+
+    // embed(fileTree(include: ["*.jar"], dir: "libs"))
 
     embed('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
-
-        // Excludes unneeded stuff.
         exclude module: 'gson'
         exclude module: 'guava'
         exclude module: 'jarjar'
@@ -72,7 +81,7 @@ dependencies {
         exclude module: 'asm-commons'
         exclude module: 'slf4j-api'
     }
-    
+
     compileOnly 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.spongepowered:mixin:0.7.11-SNAPSHOT'
@@ -84,8 +93,7 @@ processResources {
 
     from(sourceSets.main.resources.srcDirs) {
         include "mcmod.info"
-
-        expand "version":project.version, "mcversion":project.minecraft.version
+        expand "version": project.version, "mcversion": project.minecraft.version
     }
 
     from(sourceSets.main.resources.srcDirs) {
@@ -95,19 +103,15 @@ processResources {
     rename '(.+_at.cfg)', 'META-INF/$1'
 }
 
-
 shadowJar {
     configurations = [project.configurations.embed]
-    duplicatesStrategy DuplicatesStrategy.EXCLUDE
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     classifier ""
 
     exclude "native-binaries/**"
-
     exclude "LICENSE.txt"
-
     exclude "META-INF/maven/**"
     exclude "META-INF/versions/**"
-
     exclude "org/apache/**"
     exclude "org/junit/**"
 }
@@ -123,14 +127,14 @@ tasks.reobfJar.dependsOn(shadowJar)
 jar {
     manifest {
         attributes(
-                'MixinConfigs': 'mixins.tempu.json',
-                'FMLAT': "tempu_at.cfg",
-                'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
-                'TweakOrder': 0,
-                "FMLCorePlugin": "top.zelius.mixin.MixinLoader",
-                "ForceLoadAsMod": true,
-                'FMLCorePluginContainsFMLMod': true,
-                "ModSide": "CLIENT"
+            'MixinConfigs': 'mixins.tempu.json',
+            'FMLAT': 'tempu_at.cfg',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'TweakOrder': 0,
+            'FMLCorePlugin': 'top.zelius.mixin.MixinLoader',
+            'ForceLoadAsMod': true,
+            'FMLCorePluginContainsFMLMod': true,
+            'ModSide': 'CLIENT'
         )
     }
 }

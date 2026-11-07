@@ -43,7 +43,6 @@ public enum Tempu {
     configManager = new ConfigManager();
     hudConfig = new HudConfig();
     hudConfig.applyHud();
-
     getOptimization(Minecraft.getMinecraft());
   }
 
@@ -65,15 +64,10 @@ public enum Tempu {
   private void getOptimization(Minecraft mc) {
     if (ReflectUtil.isOptifineLoaded()) {
       try {
-        Map<String, Boolean> settings = Stream.of(new Object[][] {
-            { "ofFastRender", !ReflectUtil.isShaders() },
-            { "ofChunkUpdatesDynamic", true },
-            { "ofSmartAnimations", true },
-            { "ofShowGlErrors", false },
-            { "ofRenderRegions", true },
-            { "ofSmoothFps", false },
-            { "ofFastMath", true }
-        }).collect(Collectors.toMap(data -> (String) data[0], data -> (Boolean) data[1]));
+        Map<String, Boolean> settings = Stream.of(new Object[][] { { "ofFastRender", !ReflectUtil.isShaders() },
+            { "ofChunkUpdatesDynamic", true }, { "ofSmartAnimations", true }, { "ofShowGlErrors", false },
+            { "ofRenderRegions", true }, { "ofSmoothFps", false }, { "ofFastMath", true } })
+            .collect(Collectors.toMap(data -> (String) data[0], data -> (Boolean) data[1]));
 
         settings.forEach((key, value) -> ReflectUtil.setGameSetting(mc, key, value));
       } catch (Exception e) {
