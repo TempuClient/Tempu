@@ -1,0 +1,153 @@
+
+name: TempuClient Build & Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: gradle
+
+      - name: Build and Reobfuscate
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean reobfJar --no-daemon
+
+      - name: Read project version
+        id: version
+        run: |
+          VERSION=$(sed -nE \
+            's/^[[:space:]]*version[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/p' \
+            build.gradle | head -1)
+
+          if [ -z "$VERSION" ]; then
+            echo "Could not determine project version"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create or reuse Gitea Release
+        id: release
+        env:
+          GITEA_URL: http://gitea:3000
+          GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          API="$GITEA_URL/api/v1/repos/Lambda/Tempu"
+          RELEASE_JSON=$(mktemp)
+
+          HTTP_CODE=$(curl -sS \
+            -o "$RELEASE_JSON" \
+            -w "%{http_code}" \
+            -H "Authorization: token $GITEA_TOKEN" \
+            "$API/releases/tags/$TAG")
+
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Release $TAG already exists. Reusing it."
+
+          elif [ "$HTTP_CODE" = "404" ]; then
+            echo "Creating release $TAG..."
+
+            jq -n \
+              --arg tag "$TAG" \
+              --arg commit "$COMMIT" \
+              --arg name "TempuClient $TAG" \
+              --arg body "TempuClient $VERSION
+
+          Automated release generated from the main branch." \
+              '{
+                tag_name: $tag,
+                target_commitish: $commit,
+                name: $name,
+                body: $body,
+                draft: false,
+                prerelease: false
+              }' > release-payload.json
+
+            curl --fail-with-body -sS \
+              -X POST \
+              -H "Authorization: token $GITEA_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d @release-payload.json \
+              "$API/releases" > "$RELEASE_JSON"
+
+          else
+            cat "$RELEASE_JSON"
+            echo "Failed to retrieve release. HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+          RELEASE_ID=$(jq -r '.id' "$RELEASE_JSON")
+
+          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
+            echo "Could not determine release ID"
+            exit 1
+          fi
+
+          echo "id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+
+          cp "$RELEASE_JSON" release-info.json
+
+          rm -f release-payload.json
+          rm -f "$RELEASE_JSON"
+
+      - name: Upload Release Assets
+        env:
+          GITEA_URL: http://gitea:3000
+          GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          RELEASE_ID: ${{ steps.release.outputs.id }}
+        run: |
+          set -euo pipefail
+
+          API="$GITEA_URL/api/v1/repos/Lambda/Tempu"
+
+          shopt -s nullglob
+          FILES=(build/libs/TempuClient-*.jar)
+
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No TempuClient JAR found"
+            exit 1
+          fi
+
+          for FILE in "${FILES[@]}"; do
+            NAME=$(basename "$FILE")
+
+            if jq -e --arg name "$NAME" \
+              '.assets[]? | select(.name == $name)' \
+              release-info.json >/dev/null; then
+
+              echo "$NAME already uploaded. Skipping."
+              continue
+            fi
+
+            echo "Uploading $NAME..."
+
+            curl --fail-with-body -sS \
+              -X POST \
+              -H "Authorization: token $GITEA_TOKEN" \
+              -F "attachment=@$FILE" \
+              "$API/releases/$RELEASE_ID/assets?name=$NAME"
+
+            echo ""
+          done
+
+          echo "TempuClient release assets uploaded successfully!"
