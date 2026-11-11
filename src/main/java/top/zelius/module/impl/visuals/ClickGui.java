@@ -10,7 +10,7 @@ import top.zelius.module.impl.api.Category;
 import top.zelius.module.impl.api.ModuleInfo;
 import top.zelius.module.setting.impl.ModeValue;
 import top.zelius.module.setting.impl.SliderValue;
-import top.zelius.ui.clickgui.raven.ClickGUI;
+import top.zelius.ui.clickgui.tempu.ClickGUI;
 import top.zelius.utils.player.PlayerUtil;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
@@ -22,7 +22,6 @@ public class ClickGui extends Module {
   // "Kurumi");
   public ModeValue clientTheme = new ModeValue("Color", "Static", "Rainbow", "Pastel", "Memories", "Lilith", "Static",
       "Cantina");
-  public ModeValue backGroundMode = new ModeValue("BackGround", "None", "Gradient", "Normal", "None");
   public SliderValue clickGuiColor = new SliderValue("ClickGui Color [H/S/B]", 0, 0, 350, 10);
   public SliderValue saturation = new SliderValue("Saturation [H/S/B]", 1.0, 0.0, 1.0, 0.1);
   private final KeyBinding[] moveKeys = new KeyBinding[] { mc.gameSettings.keyBindForward, mc.gameSettings.keyBindBack,
@@ -30,7 +29,7 @@ public class ClickGui extends Module {
       mc.gameSettings.keyBindSprint, mc.gameSettings.keyBindSneak };
 
   public ClickGui() {
-    this.registerSetting(clientTheme, backGroundMode, clickGuiColor, saturation);
+    this.registerSetting(clientTheme, clickGuiColor, saturation);
   }
 
   @Override

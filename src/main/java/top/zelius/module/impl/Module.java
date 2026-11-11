@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.lwjgl.input.Keyboard;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import top.zelius.Tempu;
@@ -50,17 +51,39 @@ public class Module implements Loona {
     }
 
     public void applyConfigFromJson(JsonObject data) {
-        try {
-            this.key = data.get("keycode").getAsInt();
-            setToggled(data.get("enabled").getAsBoolean());
+        applyConfigFromJson(data, true);
+    }
 
-            JsonObject settingsData = data.get("settings").getAsJsonObject();
-            settings.forEach(setting -> {
-                if (settingsData.has(setting.getName())) {
-                    setting.applyConfigFromJson(settingsData.get(setting.getName()).getAsJsonObject());
+    /**
+     * @param applyEnabled si es false solo se restauran tecla y ajustes (el estado on/off lo decide el llamador)
+     */
+    public void applyConfigFromJson(JsonObject data, boolean applyEnabled) {
+        try {
+            if (data.has("keycode")) {
+                this.key = data.get("keycode").getAsInt();
+            }
+
+            JsonElement settingsElement = data.get("settings");
+            if (settingsElement != null && settingsElement.isJsonObject()) {
+                JsonObject settingsData = settingsElement.getAsJsonObject();
+                for (Setting setting : settings) {
+                    JsonElement entry = settingsData.get(setting.getName());
+                    if (entry != null && entry.isJsonObject()) {
+                        try {
+                            setting.applyConfigFromJson(entry.getAsJsonObject());
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
                 }
-            });
-        } catch (NullPointerException ignored) {
+            }
+
+            if (applyEnabled && data.has("enabled")) {
+                boolean wanted = data.get("enabled").getAsBoolean();
+                if (wanted != enabled) {
+                    setToggled(wanted);
+                }
+            }
+        } catch (RuntimeException ignored) {
         }
     }
 

@@ -147,9 +147,6 @@ public class EditHudPositionScreen extends GuiScreen {
     
     @Override
     public void onGuiClosed() {
-        if (Tempu.instance.getHudConfig() != null && Tempu.instance.getConfigManager() != null) {
-        	Tempu.instance.getConfigManager().save();
-        	Tempu.instance.getHudConfig().saveHud();
-        }
+        Tempu.instance.saveAll();
     }
 }

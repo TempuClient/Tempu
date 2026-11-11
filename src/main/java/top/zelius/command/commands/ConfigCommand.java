@@ -16,10 +16,7 @@ public class ConfigCommand extends Command {
 
 	@Override
 	public void onExecute(String[] args) {
-		if (Tempu.instance.getHudConfig() != null) {
-	        Tempu.instance.getHudConfig().saveHud();
-	        Tempu.instance.getConfigManager().save();
-	    }
+		Tempu.instance.saveAll();
 	    
 	    if (args.length == 1) {
 	        if (args[0].equalsIgnoreCase("list")) {

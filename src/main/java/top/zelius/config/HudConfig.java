@@ -12,19 +12,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.StringJoiner;
 
 import top.zelius.Tempu;
-import top.zelius.ui.clickgui.raven.impl.CategoryComp;
+import top.zelius.ui.clickgui.tempu.ClickGUI;
 import top.zelius.utils.Loona;
-import top.zelius.utils.helpers.MathUtil;
 import top.zelius.utils.pos.PositionUtil;
 
 public class HudConfig implements Loona {
   private final File configFile;
   private final File configDir;
   private final String fileName = "config";
-  private final String clickGuiPos = "clickgui:pos:";
+  private final String clickGuiWin = "clickgui:win:";
+  private final String activeConfig = "config:active:";
 
   public HudConfig() {
     configDir = new File(mc.mcDataDir, "Tempu");
@@ -44,7 +43,9 @@ public class HudConfig implements Loona {
 
   public void saveHud() {
     List<String> config = new ArrayList<>();
-    config.add(clickGuiPos + getClickGuiPos());
+    ClickGUI gui = Tempu.instance.getTempuGui();
+    config.add(clickGuiWin + gui.getWinX() + "~" + gui.getWinY() + "~" + gui.getSelected());
+    config.add(activeConfig + Tempu.instance.getConfigManager().getConfig().getName());
     config.add(ArrayListX + PositionUtil.getArrayListX());
     config.add(ArrayListY + PositionUtil.getArrayListY());
 
@@ -60,14 +61,19 @@ public class HudConfig implements Loona {
   public void applyHud() {
     List<String> config = parseConfigFile();
     Map<String, Action> cfg = new HashMap<>();
-    cfg.put(clickGuiPos, this::loadClickGuiCoords);
-    cfg.put(ArrayListX, hudX -> PositionUtil.setArrayListX(Integer.parseInt(hudX)));
-    cfg.put(ArrayListY, hudY -> PositionUtil.setArrayListY(Integer.parseInt(hudY)));
+    cfg.put(clickGuiWin, this::loadClickGuiWindow);
+    cfg.put(activeConfig, name -> Tempu.instance.getConfigManager().selectByName(name.trim()));
+    cfg.put(ArrayListX, hudX -> PositionUtil.setArrayListX(Integer.parseInt(hudX.trim())));
+    cfg.put(ArrayListY, hudY -> PositionUtil.setArrayListY(Integer.parseInt(hudY.trim())));
 
     for (String line : config) {
       for (Map.Entry<String, Action> entry : cfg.entrySet()) {
         if (line.startsWith(entry.getKey())) {
-          entry.getValue().apply(line.replace(entry.getKey(), ""));
+          try {
+            entry.getValue().apply(line.substring(entry.getKey().length()));
+          } catch (RuntimeException e) {
+            // linea corrupta: se ignora y se siguen cargando las demas
+          }
           break;
         }
       }
@@ -88,40 +94,12 @@ public class HudConfig implements Loona {
     return configFileContents;
   }
 
-  private void loadClickGuiCoords(String decryptedString) {
-    if (decryptedString == null || decryptedString.isEmpty()) {
-      return;
+  private void loadClickGuiWindow(String value) {
+    String[] parts = value.split("~");
+    if (parts.length >= 3) {
+      Tempu.instance.getTempuGui().restoreState(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
+          Integer.parseInt(parts[2].trim()));
     }
-
-    for (String what : decryptedString.split("/")) {
-      for (CategoryComp cat : Tempu.instance.getTempuGui().getCategoryList()) {
-        if (cat == null || cat.getCategory() == null) {
-          continue;
-        }
-
-        if (what.startsWith(cat.getCategory().getName())) {
-          try {
-            List<String> cfg = MathUtil.StringListToList(what.split("~"));
-            if (cfg.size() >= 4) {
-              cat.setX(Integer.parseInt(cfg.get(1)));
-              cat.setY(Integer.parseInt(cfg.get(2)));
-              cat.setOpened(Boolean.parseBoolean(cfg.get(3)));
-            }
-          } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
-          }
-        }
-      }
-    }
-  }
-
-  private String getClickGuiPos() {
-    StringJoiner posConfig = new StringJoiner("/");
-
-    for (CategoryComp cat : Tempu.instance.getTempuGui().getCategoryList()) {
-      posConfig.add(String.join("~", cat.getCategory().getName(), String.valueOf(cat.getX()),
-          String.valueOf(cat.getY()), String.valueOf(cat.isOpen())));
-    }
-    return posConfig.toString();
   }
 
   @FunctionalInterface

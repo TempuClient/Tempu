@@ -14,7 +14,7 @@ import top.zelius.event.impl.other.ClickGuiEvent;
 import top.zelius.event.impl.other.GameEvent;
 import top.zelius.event.impl.player.TickEvent;
 import top.zelius.module.ModuleManager;
-import top.zelius.ui.clickgui.raven.ClickGUI;
+import top.zelius.ui.clickgui.tempu.ClickGUI;
 import top.zelius.utils.Loona;
 import top.zelius.utils.font.FontUtil;
 import top.zelius.utils.reflect.ReflectUtil;
@@ -43,13 +43,30 @@ public enum Tempu {
     configManager = new ConfigManager();
     hudConfig = new HudConfig();
     hudConfig.applyHud();
+    configManager.loadOnStartup();
+    Runtime.getRuntime().addShutdownHook(new Thread(this::saveAll, "Tempu-Save"));
     getOptimization(Minecraft.getMinecraft());
+  }
+
+  /** Guarda ajustes de modulos, binds, config activa y posiciones del HUD / ClickGUI. */
+  public void saveAll() {
+    try {
+      if (configManager != null && moduleManager != null) {
+        configManager.save();
+      }
+      if (hudConfig != null && tempuGui != null) {
+        hudConfig.saveHud();
+      }
+    } catch (RuntimeException e) {
+      e.printStackTrace();
+    }
   }
 
   @EventLink
   public void onTickPost(TickEvent.Post event) {
     try {
       Minecraft mc = Loona.mc;
+      configManager.applyPendingEnabled();
       moduleManager.getModule().forEach(module -> {
         if (mc.currentScreen == null) {
           module.keybind();

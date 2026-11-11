@@ -16,7 +16,7 @@ import top.zelius.module.impl.api.Category;
 import top.zelius.module.impl.api.ModuleInfo;
 import top.zelius.module.setting.impl.BooleanValue;
 import top.zelius.module.setting.impl.SliderValue;
-import top.zelius.ui.clickgui.raven.impl.api.Theme;
+import top.zelius.ui.clickgui.tempu.impl.api.Theme;
 import top.zelius.utils.player.PlayerUtil;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.ScaledResolution;

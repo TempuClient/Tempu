@@ -22,7 +22,7 @@ import top.zelius.mixin.interfaces.IMinecraft;
 import top.zelius.ui.auth.Browser;
 import top.zelius.ui.auth.MicrosoftAccount;
 import top.zelius.ui.auth.MicrosoftLogin;
-import top.zelius.utils.client.BackgroundUtil;
+import top.zelius.ui.clickgui.tempu.impl.api.Theme;
 import top.zelius.utils.client.RenderUtil;
 import lombok.Getter;
 import lombok.Setter;
@@ -67,8 +67,8 @@ public class AltLoginScreen extends GuiScreen {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		drawRect(0, 0, this.width, this.height, Theme.BG);
 		super.drawScreen(mouseX, mouseY, partialTicks);
-		BackgroundUtil.renderBackground(this);
 		ScaledResolution sr = new ScaledResolution(mc);
 
 		email.drawTextBox();
