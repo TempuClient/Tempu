@@ -113,8 +113,6 @@ public class ClickGUI extends GuiScreen {
     return false;
   }
 
-  /* ------------------------------------------------------------ geometry */
-
   private void updateBounds() {
     winW = Math.min(MAX_W, width - 16);
     winH = Math.min(MAX_H, height - 16);
@@ -532,11 +530,7 @@ public class ClickGUI extends GuiScreen {
     for (CategoryComp c : categoryList) {
       for (ModuleComp m : c.getModules()) {
         if (m.isBinding()) {
-          if (k == Keyboard.KEY_ESCAPE) {
-            m.cancelBind();
-          } else {
-            m.keyTyped(t, k);
-          }
+          m.keyTyped(t, k);
           return;
         }
       }
