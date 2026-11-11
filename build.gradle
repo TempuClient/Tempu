@@ -25,7 +25,7 @@ apply plugin: 'eclipse'
 
 group = "top"
 archivesBaseName = "TempuClient"
-version = "1.0.2"
+version = "1.0.3"
 
 sourceCompatibility = targetCompatibility = '1.8'
 compileJava.options.encoding = 'UTF-8'
