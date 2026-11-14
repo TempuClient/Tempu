@@ -31,7 +31,8 @@ public class CommandManager {
         new TransactionCommand(),
         new ClearCommand(),
         new GameCommand(),
-        new PingCommand());
+        new PingCommand(),
+        new LinkCommand());
   }
 
   @EventLink

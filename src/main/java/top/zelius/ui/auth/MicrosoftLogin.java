@@ -43,68 +43,135 @@ public class MicrosoftLogin {
     private Object httpServer;
     private Consumer<String> callback;
 
-    @SneakyThrows
-    private void browse(final String url) {
-    	Desktop.getDesktop().browse(new URI(url));
+    /** Último link de login generado (para copiarlo / mostrarlo si el navegador no abre). */
+    public volatile String lastUrl = "";
+
+    /** Intenta abrir el navegador por varias vías. Devuelve true si alguna funcionó. */
+    private boolean browse(final String url) {
+        lastUrl = url;
+        // 1) LWJGL (lo más fiable dentro de Minecraft 1.8.9)
+        try {
+            org.lwjgl.Sys.openURL(url);
+            return true;
+        } catch (Throwable ignored) {
+        }
+        // 2) java.awt.Desktop (puede fallar si el JVM va en modo headless)
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(new URI(url));
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        // 3) comandos del sistema
+        try {
+            String os = System.getProperty("os.name", "").toLowerCase();
+            if (os.contains("win")) {
+                new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url).start();
+            } else if (os.contains("mac")) {
+                new ProcessBuilder("open", url).start();
+            } else {
+                new ProcessBuilder("xdg-open", url).start();
+            }
+            return true;
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     public void getRefreshToken(final Consumer<String> callback) {
         MicrosoftLogin.callback = callback;
 
         startServer();
-        browse("https://login.live.com/oauth20_authorize.srf?client_id=" + CLIENT_ID + "&client_secret=" + CLIENT_SECRET + "&response_type=code&redirect_uri=http://localhost:" + PORT + "&scope=XboxLive.signin%20offline_access&prompt=select_account");
+        if (!browse("https://login.live.com/oauth20_authorize.srf?client_id=" + CLIENT_ID + "&client_secret=" + CLIENT_SECRET + "&response_type=code&redirect_uri=http://localhost:" + PORT + "&scope=XboxLive.signin%20offline_access&prompt=select_account")) {
+            System.err.println("[Tempu] No se pudo abrir el navegador. Abre este link: " + lastUrl);
+        }
+        // Siempre copia el link al portapapeles como respaldo (hilo principal: AWT/LWJGL lo exigen)
+        final String url = lastUrl;
+        net.minecraft.client.Minecraft.getMinecraft().addScheduledTask(() ->
+                net.minecraft.client.gui.GuiScreen.setClipboardString(url));
     }
 
     private final Gson gson = new Gson();
 
+    /** Motivo del último fallo de {@link #login(String)} (vacío si fue bien). */
+    public volatile String lastError = "";
+
+    private LoginData fail(String reason) {
+        lastError = reason;
+        return new LoginData();
+    }
+
     public LoginData login(String refreshToken) {
-        // Refresh access token
-        final AuthTokenResponse res = gson.fromJson(
-                Browser.postExternal("https://login.live.com/oauth20_token.srf", "client_id=" + CLIENT_ID + "&client_secret=" + CLIENT_SECRET + "&refresh_token=" + refreshToken + "&grant_type=refresh_token&redirect_uri=http://localhost:" + PORT + "&prompt=select_account", false),
-                AuthTokenResponse.class
-        );
+        lastError = "";
+        try {
+            // 1) Refresh del token de Microsoft
+            final AuthTokenResponse res = gson.fromJson(
+                    Browser.postExternal("https://login.live.com/oauth20_token.srf", "client_id=" + CLIENT_ID + "&client_secret=" + CLIENT_SECRET + "&refresh_token=" + refreshToken + "&grant_type=refresh_token&redirect_uri=http://localhost:" + PORT + "&prompt=select_account", false),
+                    AuthTokenResponse.class
+            );
 
-        if (res == null) return new LoginData();
+            // Ojo: ante un error HTTP el cuerpo (JSON de error) también se parsea, asi que hay que mirar los campos
+            if (res == null || res.access_token == null || res.access_token.isEmpty()) {
+                return fail("Microsoft rejected the saved token - add the account again");
+            }
 
-        final String accessToken = res.access_token;
-        refreshToken = res.refresh_token;
+            final String accessToken = res.access_token;
+            // si Microsoft no devuelve uno nuevo, se conserva el anterior
+            if (res.refresh_token != null && !res.refresh_token.isEmpty()) {
+                refreshToken = res.refresh_token;
+            }
 
-        // XBL
-        final XblXstsResponse xblRes = gson.fromJson(
-                Browser.postExternal("https://user.auth.xboxlive.com/user/authenticate",
-                        "{\"Properties\":{\"AuthMethod\":\"RPS\",\"SiteName\":\"user.auth.xboxlive.com\",\"RpsTicket\":\"d=" + accessToken + "\"},\"RelyingParty\":\"http://auth.xboxlive.com\",\"TokenType\":\"JWT\"}", true),
-                XblXstsResponse.class);
+            // 2) Xbox Live
+            final XblXstsResponse xblRes = gson.fromJson(
+                    Browser.postExternal("https://user.auth.xboxlive.com/user/authenticate",
+                            "{\"Properties\":{\"AuthMethod\":\"RPS\",\"SiteName\":\"user.auth.xboxlive.com\",\"RpsTicket\":\"d=" + accessToken + "\"},\"RelyingParty\":\"http://auth.xboxlive.com\",\"TokenType\":\"JWT\"}", true),
+                    XblXstsResponse.class);
 
-        if (xblRes == null) return new LoginData();
+            if (xblRes == null || xblRes.Token == null || xblRes.DisplayClaims == null
+                    || xblRes.DisplayClaims.xui == null || xblRes.DisplayClaims.xui.length == 0) {
+                return fail("Xbox Live authentication failed");
+            }
 
-        // XSTS
-        final XblXstsResponse xstsRes = gson.fromJson(
-                Browser.postExternal("https://xsts.auth.xboxlive.com/xsts/authorize",
-                        "{\"Properties\":{\"SandboxId\":\"RETAIL\",\"UserTokens\":[\"" + xblRes.Token + "\"]},\"RelyingParty\":\"rp://api.minecraftservices.com/\",\"TokenType\":\"JWT\"}", true),
-                XblXstsResponse.class);
+            // 3) XSTS
+            final XblXstsResponse xstsRes = gson.fromJson(
+                    Browser.postExternal("https://xsts.auth.xboxlive.com/xsts/authorize",
+                            "{\"Properties\":{\"SandboxId\":\"RETAIL\",\"UserTokens\":[\"" + xblRes.Token + "\"]},\"RelyingParty\":\"rp://api.minecraftservices.com/\",\"TokenType\":\"JWT\"}", true),
+                    XblXstsResponse.class);
 
-        if (xstsRes == null) return new LoginData();
+            if (xstsRes == null || xstsRes.Token == null) {
+                return fail("XSTS failed (account has no Xbox profile or is restricted)");
+            }
 
-        // Minecraft
-        final McResponse mcRes = gson.fromJson(
-                Browser.postExternal("https://api.minecraftservices.com/authentication/login_with_xbox",
-                        "{\"identityToken\":\"XBL3.0 x=" + xblRes.DisplayClaims.xui[0].uhs + ";" + xstsRes.Token + "\"}", true),
-                McResponse.class);
+            // 4) Minecraft
+            final McResponse mcRes = gson.fromJson(
+                    Browser.postExternal("https://api.minecraftservices.com/authentication/login_with_xbox",
+                            "{\"identityToken\":\"XBL3.0 x=" + xblRes.DisplayClaims.xui[0].uhs + ";" + xstsRes.Token + "\"}", true),
+                    McResponse.class);
 
-        if (mcRes == null) return new LoginData();
+            if (mcRes == null || mcRes.access_token == null) {
+                return fail("Minecraft services rejected the login (rate limited? wait a minute)");
+            }
 
-        // Profile
-        final ProfileResponse profileRes = gson.fromJson(
-                Browser.getBearerResponse("https://api.minecraftservices.com/minecraft/profile", mcRes.access_token),
-                ProfileResponse.class);
+            // 5) Perfil
+            final ProfileResponse profileRes = gson.fromJson(
+                    Browser.getBearerResponse("https://api.minecraftservices.com/minecraft/profile", mcRes.access_token),
+                    ProfileResponse.class);
 
-        if (profileRes == null) return new LoginData();
+            if (profileRes == null || profileRes.id == null || profileRes.name == null) {
+                return fail("This Microsoft account does not own Minecraft Java");
+            }
 
-        return new LoginData(mcRes.access_token, refreshToken, profileRes.id, profileRes.name);
+            return new LoginData(mcRes.access_token, refreshToken, profileRes.id, profileRes.name);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return fail("Network error: " + e.getClass().getSimpleName());
+        }
     }
 
     public void startServer() {
         try {
+            stopServer();
             Class<?> httpServerClass = Class.forName("com.sun.net.httpserver.HttpServer");
             Method createMethod = httpServerClass.getDeclaredMethod("create", InetSocketAddress.class, int.class);
             httpServer = createMethod.invoke(null, new InetSocketAddress(PORT), 0);
@@ -138,6 +205,7 @@ public class MicrosoftLogin {
     	if (httpServer != null) {
     		Method stopMethod = httpServer.getClass().getMethod("stop", int.class);
     		stopMethod.invoke(httpServer, 0);
+    		httpServer = null;
     	}
     }
     
@@ -229,6 +297,14 @@ public class MicrosoftLogin {
             else callback.accept(res.refresh_token);
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            // libera el puerto para poder volver a usar .link / Add Microsoft
+            new Thread(() -> {
+                try {
+                    stopServer();
+                } catch (Exception ignored) {
+                }
+            }, "Tempu-AuthStop").start();
         }
     }
 

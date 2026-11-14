@@ -19,7 +19,9 @@ public class MicrosoftAccount extends Account {
         MicrosoftAccount account = new MicrosoftAccount("", "", "", "");
         Consumer<String> consumer = (String refreshToken) -> {
             account.setRefreshToken(refreshToken);
-            account.login();
+            if (refreshToken != null && !refreshToken.isEmpty() && account.login()) {
+                AccountManager.INSTANCE.addMicrosoft(account);
+            }
         };
 
         MicrosoftLogin.getRefreshToken(consumer);
