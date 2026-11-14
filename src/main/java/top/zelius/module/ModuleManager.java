@@ -53,7 +53,6 @@ public class ModuleManager implements Loona {
         new Autoplay(),
         new AutoLeave(),
         new AutoTool(),
-        new SelfDestruct(),
         new MidClick(),
         new Inventory(),
 

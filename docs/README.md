@@ -1,6 +1,6 @@
 # TempuClient
 
-A lightweight Minecraft 1.8.9 Ghost Client built with Forge and SpongePowered Mixin.
+A lightweight Minecraft 1.8.9 Client built with Forge and SpongePowered Mixin.
 
 ## Features
 

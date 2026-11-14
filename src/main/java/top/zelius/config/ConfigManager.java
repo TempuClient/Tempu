@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import org.lwjgl.input.Keyboard;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -14,7 +16,6 @@ import com.google.gson.JsonSyntaxException;
 
 import top.zelius.Tempu;
 import top.zelius.module.impl.Module;
-import top.zelius.module.impl.other.SelfDestruct;
 import top.zelius.module.impl.visuals.ClickGui;
 import top.zelius.utils.Loona;
 
@@ -23,7 +24,7 @@ public class ConfigManager implements Loona {
 
   private Config config;
   private final ArrayList<Config> configs = new ArrayList<>();
-  /** Modulos que estaban activados en la sesion anterior; se activan al entrar a un mundo. */
+
   private final List<Module> pendingEnable = new ArrayList<>();
 
   public ConfigManager() {
@@ -70,7 +71,6 @@ public class ConfigManager implements Loona {
     return config;
   }
 
-  /** Marca como activa la config con ese nombre (sin aplicarla). Si no existe se queda la actual. */
   public void selectByName(String name) {
     if (name == null || name.isEmpty()) {
       return;
@@ -83,9 +83,15 @@ public class ConfigManager implements Loona {
     }
   }
 
-  /** Estados que no deben restaurarse al reiniciar (abririan la GUI / ejecutarian SelfDestruct). */
+  private void ensureClickGuiKey() {
+    Module clickGui = Tempu.instance.getModuleManager().getModule(ClickGui.class);
+    if (clickGui != null && clickGui.getKey() == 0) {
+      clickGui.setKey(Keyboard.KEY_RSHIFT);
+    }
+  }
+
   private static boolean isTransient(Module module) {
-    return module instanceof ClickGui || module instanceof SelfDestruct;
+    return module instanceof ClickGui;
   }
 
   public synchronized void save() {
@@ -103,14 +109,11 @@ public class ConfigManager implements Loona {
     config.save(data);
   }
 
-  /**
-   * Carga la config activa al iniciar el juego. Teclas y ajustes se aplican en el acto; los modulos
-   * que estaban activados se encolan y se encienden al entrar a un mundo (muchos necesitan jugador).
-   */
   public void loadOnStartup() {
     pendingEnable.clear();
     JsonObject modules = modulesOf(config);
     if (modules == null) {
+      ensureClickGuiKey();
       return;
     }
 
@@ -127,9 +130,9 @@ public class ConfigManager implements Loona {
         pendingEnable.add(module);
       }
     }
+    ensureClickGuiKey();
   }
 
-  /** Se llama cada tick: enciende los modulos pendientes en cuanto hay un mundo cargado. */
   public void applyPendingEnabled() {
     if (pendingEnable.isEmpty() || mc.thePlayer == null || mc.theWorld == null) {
       return;
@@ -171,6 +174,7 @@ public class ConfigManager implements Loona {
         module.resetToDefaults();
       }
     }
+    ensureClickGuiKey();
   }
 
   public ArrayList<Config> getConfigs() {
@@ -187,6 +191,7 @@ public class ConfigManager implements Loona {
   public void resetConfig() {
     for (Module module : Tempu.instance.getModuleManager().getModule())
       module.resetToDefaults();
+    ensureClickGuiKey();
     save();
   }
 
@@ -195,7 +200,6 @@ public class ConfigManager implements Loona {
     if (config.getName().equals(this.config.getName())) {
       discoverConfigs();
       if (this.configs.isEmpty()) {
-        // se apunta a un default nuevo antes de resetear, para no recrear el archivo borrado
         this.config = new Config(new File(configDirectory, "default.json"));
         this.resetConfig();
       } else {
