@@ -19,6 +19,8 @@ import top.zelius.utils.player.FriendUtil;
 import top.zelius.utils.player.PlayerUtil;
 import top.zelius.utils.vector.CustomVec3;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemArmor;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
 
 @ModuleInfo(name = "AimAssist", category = Category.Combat)
@@ -37,22 +39,24 @@ public class AimAssist extends Module {
   private SliderValue verticalAimFineTuning = new SliderValue("Vertical Aim Fine-tuning", 5, 1, 10, 1);
   private BooleanValue clickAim = new BooleanValue("Auto Aim on Click", true);
   private BooleanValue centerAim = new BooleanValue("Instant Aim Centering", false);
+  private BooleanValue killSecure = new BooleanValue("Kill Secure", false);
+  private SliderValue killSecureHearts = new SliderValue("Kill Secure Hearts", 4, 1, 10, 0.5);
   private BooleanValue ignoreFriendlyEntities = new BooleanValue("Ignore Friendly Entities", false);
   private BooleanValue ignoreTeammates = new BooleanValue("Ignore Teammates", false);
+  private BooleanValue ignoreDiamondArmor = new BooleanValue("Ignore Diamond Armor", false);
   private BooleanValue aimAtInvisibleEnemies = new BooleanValue("Aim at Invisible Enemies", false);
   private BooleanValue lineOfSightCheck = new BooleanValue("Line of Sight Check", true);
   private BooleanValue mouseOverEntity = new BooleanValue("Mouse Over Entity", false);
   private BooleanValue disableAimWhileBreakingBlock = new BooleanValue("Disable Aim While Breaking Block", false);
   private BooleanValue weaponOnly = new BooleanValue("Weapon Only Aim", false);
-  private BooleanValue focusLowestHealth = new BooleanValue("Focus Lowest Health", false);
   private Random random = new Random();
 
   public AimAssist() {
     this.registerSetting(horizontalAimSpeed, horizontalAimFineTuning, horizontalRandomization,
         horizontalRandomizationAmount, fieldOfView, enemyDetectionRange, verticalAlignmentCheck,
         verticalRandomization, verticalRandomizationAmount, verticalAimSpeed, verticalAimFineTuning, clickAim,
-        centerAim, ignoreFriendlyEntities, ignoreTeammates, aimAtInvisibleEnemies, lineOfSightCheck,
-        disableAimWhileBreakingBlock, weaponOnly, focusLowestHealth);
+        centerAim, killSecure, killSecureHearts, ignoreFriendlyEntities, ignoreTeammates,
+        ignoreDiamondArmor, aimAtInvisibleEnemies, lineOfSightCheck, disableAimWhileBreakingBlock, weaponOnly);
   }
 
   @EventLink
@@ -64,7 +68,7 @@ public class AimAssist extends Module {
     if (target == null)
       return;
 
-    if (centerAim.isToggled()) {
+    if (centerAim.isToggled() || isKillSecureTarget(target)) {
       CombatUtil.aim(target, 0.0f);
       return;
     }
@@ -115,7 +119,9 @@ public class AimAssist extends Module {
 
     EntityPlayer target = null;
     double targetFov = Double.MAX_VALUE;
-    double lowestHealth = Double.MAX_VALUE;
+
+    EntityPlayer lowTarget = null;
+    double lowTargetFov = Double.MAX_VALUE;
 
     for (final EntityPlayer entityPlayer : players) {
       if (entityPlayer == mc.thePlayer)
@@ -141,10 +147,14 @@ public class AimAssist extends Module {
         continue;
       if (ignoreTeammates.isToggled() && isTeamMate(entityPlayer))
         continue;
+      if (ignoreDiamondArmor.isToggled() && hasDiamondArmor(entityPlayer))
+        continue;
       if (dist > enemyDetectionRange.getInput())
         continue;
 
-      if (!detectBehind && fov != 360 && !PlayerUtil.fov(entityPlayer, fov))
+      boolean low = isKillSecureTarget(entityPlayer);
+
+      if (!detectBehind && !low && fov != 360 && !PlayerUtil.fov(entityPlayer, fov))
         continue;
 
       if (lineOfSightCheck.isToggled() && !mc.thePlayer.canEntityBeSeen(entityPlayer))
@@ -152,21 +162,35 @@ public class AimAssist extends Module {
 
       double curFov = Math.abs(PlayerUtil.getFov(entityPlayer.posX, entityPlayer.posZ));
 
-      if (focusLowestHealth.isToggled()) {
-        double health = entityPlayer.getHealth() + entityPlayer.getAbsorptionAmount();
-        if (health < lowestHealth || (health == lowestHealth && curFov < targetFov)) {
-          lowestHealth = health;
-          target = entityPlayer;
-          targetFov = curFov;
+      if (low) {
+        if (curFov < lowTargetFov) {
+          lowTarget = entityPlayer;
+          lowTargetFov = curFov;
         }
-      } else {
-        if (curFov < targetFov) {
-          target = entityPlayer;
-          targetFov = curFov;
-        }
+      } else if (curFov < targetFov) {
+        target = entityPlayer;
+        targetFov = curFov;
       }
     }
-    return target;
+    return lowTarget != null ? lowTarget : target;
+  }
+
+  private boolean hasDiamondArmor(EntityPlayer player) {
+    for (int slot = 0; slot < 4; slot++) {
+      ItemStack stack = player.getCurrentArmor(slot);
+      if (stack != null && stack.getItem() instanceof ItemArmor
+          && ((ItemArmor) stack.getItem()).getArmorMaterial() == ItemArmor.ArmorMaterial.DIAMOND) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean isKillSecureTarget(EntityPlayer player) {
+    if (!killSecure.isToggled())
+      return false;
+    double health = player.getHealth() + player.getAbsorptionAmount();
+    return health <= killSecureHearts.getInput() * 2.0;
   }
 
   private boolean noAim() {
