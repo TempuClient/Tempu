@@ -1,23 +1,26 @@
 package top.zelius.utils.player;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.util.ArrayList;
 
-import top.zelius.utils.Loona;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 
 @UtilityClass
-public class FriendUtil implements Loona {
+public class FriendUtil {
 
 	public ArrayList<Entity> friends = new ArrayList<>();
 
 	public void addFriend(Entity en) {
-		friends.add(en);
+		if (!isAFriend(en)) {
+			friends.add(en);
+		}
 	}
 
 	public boolean removeFriend(Entity en) {
-		return friends.remove(en);
+		return friends.removeIf(friend -> isSameEntity(friend, en));
 	}
 
 	public ArrayList<Entity> getFriends() {
@@ -57,10 +60,18 @@ public class FriendUtil implements Loona {
 	public boolean isAFriend(Entity entity) {
 		if (entity == mc.thePlayer)
 			return true;
-		for (Entity en : friends) {
-			if (en.equals(entity))
-				return true;
+		return friends.stream().anyMatch(friend -> isSameEntity(friend, entity));
+	}
+
+	/**
+	 * Friends are matched by name for players: the entity object is replaced when the
+	 * player respawns or changes world, so comparing instances would lose the friend.
+	 */
+	private boolean isSameEntity(Entity friend, Entity other) {
+		if (friend.equals(other)) {
+			return true;
 		}
-		return false;
+		return friend instanceof EntityPlayer && other instanceof EntityPlayer
+				&& friend.getName().equalsIgnoreCase(other.getName());
 	}
 }

@@ -1,51 +1,43 @@
 package top.zelius.command;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import top.zelius.utils.Loona;
-import top.zelius.utils.player.PlayerUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.client.Minecraft;
 
 @Getter
-@Setter
 @RequiredArgsConstructor
-public abstract class Command implements Loona {
-	
-    private static Map<String, EnumChatFormatting> colorMap = new HashMap<>();
+public abstract class Command {
 
-    static {
-        colorMap.put("DarkAqua", EnumChatFormatting.DARK_AQUA);
-        colorMap.put("Green", EnumChatFormatting.GREEN);
-        colorMap.put("White", EnumChatFormatting.WHITE);
-        colorMap.put("Red", EnumChatFormatting.RED);
-        colorMap.put("Gold", EnumChatFormatting.GOLD);
-        colorMap.put("Gray", EnumChatFormatting.GRAY);
-        colorMap.put("Yellow", EnumChatFormatting.YELLOW);
-        colorMap.put("Blue", EnumChatFormatting.BLUE);
-    }
-	
-    public abstract void onExecute(String[] args);
-    
+    protected static final Minecraft mc = Minecraft.getMinecraft();
+
     public final String name;
     public final String desc;
     public final String alias;
     public final String syntax;
-    
-    public String getColor(String colorName) {
-        EnumChatFormatting color = colorMap.getOrDefault(colorName, EnumChatFormatting.RESET);
-        return color.toString();
+
+    public abstract void onExecute(String[] args);
+
+    protected void info(String message) {
+        CommandOutput.info(message);
     }
-    
-    public void sendChat(Object text, Object... text2) {
-		String format = String.format(text.toString(), text2);
-    	PlayerUtil.send(format);
+
+    protected void success(String message) {
+        CommandOutput.success(message);
     }
-    
-    public void clearChat() {
+
+    protected void warn(String message) {
+        CommandOutput.warn(message);
+    }
+
+    protected void error(String message) {
+        CommandOutput.error(message);
+    }
+
+    protected void usage() {
+        CommandOutput.error("Usage: " + syntax);
+    }
+
+    protected void clearChat() {
         mc.ingameGUI.getChatGUI().clearChatMessages();
     }
 }

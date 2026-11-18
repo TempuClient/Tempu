@@ -2,10 +2,10 @@ package top.zelius.command.commands;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 import top.zelius.Tempu;
 import top.zelius.command.Command;
+import top.zelius.command.CommandOutput;
 import top.zelius.event.impl.EventLink;
 import top.zelius.event.impl.netty.PacketEvent;
 import top.zelius.event.impl.player.TickEvent;
@@ -22,8 +22,13 @@ import net.minecraft.network.play.client.C0EPacketClickWindow;
 import net.minecraft.network.play.server.S08PacketPlayerPosLook;
 import net.minecraft.network.play.server.S2DPacketOpenWindow;
 import net.minecraft.network.play.server.S2EPacketCloseWindow;
+import net.minecraft.util.EnumChatFormatting;
 
 public class GameCommand extends Command {
+
+    private static final String[][] GAMES = {
+            { "sw", "Skywars" }, { "tsw", "Team Skywars" }, { "tnt", "Tnt Tag" },
+            { "bw", "Bedwars" }, { "pgames", "Party Games" }, { "arena", "Arenapvp" } };
 
     private HashMap<String, Item> hashMap = new HashMap<>();
     private boolean joining;
@@ -36,7 +41,7 @@ public class GameCommand extends Command {
     protected boolean foundLobby;
 
     public GameCommand() {
-    	super("Game", "It automatically enters the selected minigame", "join", ".game <minigame> <lobby>");
+    	super("Game", "Auto-join a minigame lobby", "join", ".game <minigame|list> [lobby]");
         this.hashMap.put("sw", Items.bow);
         this.hashMap.put("tsw", Items.arrow);
         this.hashMap.put("bw", Items.bed);
@@ -53,42 +58,30 @@ public class GameCommand extends Command {
      */
     @Override
     public void onExecute(String[] args) {
-        AtomicReference<String> message = new AtomicReference<>("");
-
         if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
-            clearChat();
-            message.set(getList());
-        } else {
-            if (args.length < 2 || args.length == 0) {
-                message.set(getColor("Red") + " Syntax Error. Use: " + syntax);
-                return;
-            }
-
-            String gameName = args[0];
-            int lobby;
-
-            if (!this.hashMap.containsKey(gameName)) {
-                message.set(getColor("Red") + " Invalid game. Use: .game list");
-                return;
-            }
-
-            if (!args[1].matches("\\d+")) {
-                message.set(getColor("Red") + " Invalid number.");
-                return;
-            }
-
-            lobby = Integer.parseInt(args[1]);
-
-            if (lobby == 0) {
-                message.set(getColor("Red") + " Invalid lobby.");
-                return;
-            }
-
-            startJoining(this.hashMap.get(gameName), lobby);
-            message.set(getColor("Yellow") + " Have a coffee while I try to get you into the mini-game.");
+            showGames();
+            return;
         }
 
-        this.sendChat(message.get());
+        if (args.length < 2) {
+            usage();
+            return;
+        }
+
+        String gameName = args[0].toLowerCase();
+        if (!this.hashMap.containsKey(gameName)) {
+            error("Invalid game. Use " + EnumChatFormatting.WHITE + ".game list" + EnumChatFormatting.RED + ".");
+            return;
+        }
+
+        if (!args[1].matches("\\d+") || Integer.parseInt(args[1]) == 0) {
+            error("Invalid lobby number.");
+            return;
+        }
+
+        startJoining(this.hashMap.get(gameName), Integer.parseInt(args[1]));
+        warn("Trying to get you into " + EnumChatFormatting.WHITE + gameName + EnumChatFormatting.YELLOW
+                + " lobby " + EnumChatFormatting.WHITE + args[1] + EnumChatFormatting.YELLOW + "... don't move.");
     }
 
     @EventLink
@@ -163,19 +156,12 @@ public class GameCommand extends Command {
         }
     }
 
-    /**
-     * Gets the list of available games.
-     *
-     * @return The list of available games.
-     */
-    private String getList() {
-        return "\n" +
-                getColor("Green") + " - " + getColor("White") + "sw" + getColor("Gray") + " (Skywars)        \n" +
-                getColor("Green") + " - " + getColor("White") + "tsw" + getColor("Gray") + " (Team Skywars)  \n" +
-                getColor("Green") + " - " + getColor("White") + "tnt" + getColor("Gray") + " (Tnt Tag)       \n" +
-                getColor("Green") + " - " + getColor("White") + "bw" + getColor("Gray") + " (Bedwars)        \n" +
-                getColor("Green") + " - " + getColor("White") + "pgames" + getColor("Gray") + " (Party Games)\n" +
-                getColor("Green") + " - " + getColor("White") + "arena" + getColor("Gray") + " (Arenapvp)    \n";
+    private void showGames() {
+        info("Available games:");
+        for (String[] game : GAMES) {
+            CommandOutput.raw(EnumChatFormatting.DARK_GRAY + " - " + EnumChatFormatting.WHITE + game[0]
+                    + EnumChatFormatting.GRAY + " (" + game[1] + ")");
+        }
     }
 
     /**

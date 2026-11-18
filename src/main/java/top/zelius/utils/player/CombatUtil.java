@@ -1,6 +1,6 @@
 package top.zelius.utils.player;
 
-import top.zelius.utils.Loona;
+import static top.zelius.utils.MinecraftHolder.mc;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
@@ -15,7 +15,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
 @UtilityClass
-public class CombatUtil implements Loona {
+public class CombatUtil {
 
 	public float yaw;
 	public float pitch;

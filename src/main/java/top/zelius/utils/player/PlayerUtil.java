@@ -1,11 +1,11 @@
 package top.zelius.utils.player;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.util.Arrays;
 import java.util.List;
 
 import org.lwjgl.input.Mouse;
 
-import top.zelius.utils.Loona;
 import lombok.experimental.UtilityClass;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -26,7 +26,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.MathHelper;
 
 @UtilityClass
-public class PlayerUtil implements Loona {
+public class PlayerUtil {
 
     public final List<Block> blacklist = Arrays.asList(Blocks.enchanting_table, Blocks.chest, Blocks.ender_chest,
             Blocks.trapped_chest, Blocks.anvil, Blocks.sand, Blocks.web, Blocks.torch,

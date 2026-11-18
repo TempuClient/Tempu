@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import top.zelius.Tempu;
 import top.zelius.event.impl.netty.PacketEvent;
-import top.zelius.utils.Loona;
 import top.zelius.utils.network.PacketUtil;
 import top.zelius.utils.player.PlayerUtil;
 import io.netty.channel.Channel;
@@ -18,7 +17,7 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 
 @Mixin(NetworkManager.class)
-public abstract class MixinNetworkManager implements Loona {
+public abstract class MixinNetworkManager {
 
 	@Shadow
 	private Channel channel;

@@ -1,8 +1,9 @@
 package top.zelius.utils.player;
 
-import top.zelius.utils.Loona;
+import static top.zelius.utils.MinecraftHolder.mc;
 
-public class MoveUtil implements Loona {
+
+public class MoveUtil {
 	public static float[] incrementMoveDirection(float forward, float strafe) {
 	    if (forward == 0 && strafe == 0) {
 	        return new float[]{forward, strafe};

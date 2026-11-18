@@ -1,9 +1,6 @@
 package top.zelius;
 
-import java.util.ConcurrentModificationException;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.ArrayList;
 
 import top.zelius.command.CommandManager;
 import top.zelius.config.ConfigManager;
@@ -14,8 +11,8 @@ import top.zelius.event.impl.other.ClickGuiEvent;
 import top.zelius.event.impl.other.GameEvent;
 import top.zelius.event.impl.player.TickEvent;
 import top.zelius.module.ModuleManager;
+import top.zelius.module.impl.Module;
 import top.zelius.ui.clickgui.tempu.ClickGUI;
-import top.zelius.utils.Loona;
 import top.zelius.utils.font.FontUtil;
 import top.zelius.utils.reflect.ReflectUtil;
 import lombok.Getter;
@@ -25,12 +22,12 @@ import net.minecraft.client.Minecraft;
 public enum Tempu {
   instance;
 
+  private final EventBus eventBus = new EventBus();
   private CommandManager commandManager;
   private ConfigManager configManager;
   private HudConfig hudConfig;
   private ModuleManager moduleManager;
   private ClickGUI tempuGui;
-  private EventBus eventBus = new EventBus();
 
   public void startClient() {
     eventBus.register(this);
@@ -45,7 +42,7 @@ public enum Tempu {
     hudConfig.applyHud();
     configManager.loadOnStartup();
     Runtime.getRuntime().addShutdownHook(new Thread(this::saveAll, "Tempu-Save"));
-    getOptimization(Minecraft.getMinecraft());
+    applyOptifineSettings(Minecraft.getMinecraft());
   }
 
   /** Guarda ajustes de modulos, binds, config activa y posiciones del HUD / ClickGUI. */
@@ -64,31 +61,29 @@ public enum Tempu {
 
   @EventLink
   public void onTickPost(TickEvent.Post event) {
-    try {
-      Minecraft mc = Loona.mc;
-      configManager.applyPendingEnabled();
-      moduleManager.getModule().forEach(module -> {
-        if (mc.currentScreen == null) {
-          module.keybind();
-        } else if (mc.currentScreen instanceof ClickGUI) {
-          eventBus.post(new ClickGuiEvent());
-        }
-      });
-    } catch (ConcurrentModificationException e) {
+    Minecraft mc = Minecraft.getMinecraft();
+    configManager.applyPendingEnabled();
+
+    if (mc.currentScreen == null) {
+      // Iterate over a copy: toggling a module may change the module list.
+      for (Module module : new ArrayList<>(moduleManager.getModule())) {
+        module.keybind();
+      }
+    } else if (mc.currentScreen instanceof ClickGUI) {
+      eventBus.post(new ClickGuiEvent());
     }
   }
 
-  private void getOptimization(Minecraft mc) {
+  private void applyOptifineSettings(Minecraft mc) {
     if (ReflectUtil.isOptifineLoaded()) {
-      try {
-        Map<String, Boolean> settings = Stream.of(new Object[][] { { "ofFastRender", !ReflectUtil.isShaders() },
-            { "ofChunkUpdatesDynamic", true }, { "ofSmartAnimations", true }, { "ofShowGlErrors", false },
-            { "ofRenderRegions", true }, { "ofSmoothFps", false }, { "ofFastMath", true } })
-            .collect(Collectors.toMap(data -> (String) data[0], data -> (Boolean) data[1]));
-
-        settings.forEach((key, value) -> ReflectUtil.setGameSetting(mc, key, value));
-      } catch (Exception e) {
-      }
+      boolean fastRender = !ReflectUtil.isShaders();
+      ReflectUtil.setGameSetting(mc, "ofFastRender", fastRender);
+      ReflectUtil.setGameSetting(mc, "ofChunkUpdatesDynamic", true);
+      ReflectUtil.setGameSetting(mc, "ofSmartAnimations", true);
+      ReflectUtil.setGameSetting(mc, "ofShowGlErrors", false);
+      ReflectUtil.setGameSetting(mc, "ofRenderRegions", true);
+      ReflectUtil.setGameSetting(mc, "ofSmoothFps", false);
+      ReflectUtil.setGameSetting(mc, "ofFastMath", true);
     }
     mc.gameSettings.useVbo = true;
   }

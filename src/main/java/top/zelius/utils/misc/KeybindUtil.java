@@ -1,12 +1,12 @@
 package top.zelius.utils.misc;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.lwjgl.input.Keyboard;
 
 import top.zelius.module.impl.Module;
-import top.zelius.utils.Loona;
 import net.minecraft.client.settings.KeyBinding;
 
 public enum KeybindUtil {
@@ -31,7 +31,7 @@ public enum KeybindUtil {
     }
     
     public void resetKeybinding(final KeyBinding key) {
-        if (Loona.mc.currentScreen != null) {
+        if (mc.currentScreen != null) {
             key.pressed = false;
         }
         else {

@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import top.zelius.Tempu;
 import top.zelius.event.impl.move.MoveEvent;
 import top.zelius.event.impl.player.StrafeEvent;
-import top.zelius.utils.Loona;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.BlockFenceGate;
@@ -30,7 +29,7 @@ import net.minecraft.util.ReportedException;
 import net.minecraft.world.World;
 
 @Mixin(Entity.class)
-public abstract class MixinEntity implements Loona {
+public abstract class MixinEntity {
 
 	@Shadow
 	public float rotationYaw;

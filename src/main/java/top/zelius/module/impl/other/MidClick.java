@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import top.zelius.Tempu;
+import top.zelius.command.CommandOutput;
 import top.zelius.event.impl.EventLink;
 import top.zelius.event.impl.other.MouseEvent;
 import top.zelius.module.impl.Module;
@@ -16,7 +17,6 @@ import top.zelius.module.impl.api.Category;
 import top.zelius.module.impl.api.ModuleInfo;
 import top.zelius.module.setting.impl.ModeValue;
 import top.zelius.utils.player.FriendUtil;
-import top.zelius.utils.player.PlayerUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemEnderPearl;
 import net.minecraft.item.ItemStack;
@@ -64,13 +64,13 @@ public class MidClick extends Module {
                     if (Tempu.instance.getHudConfig() != null) {
                         Tempu.instance.getHudConfig().saveHud();
                     }
-                    PlayerUtil.send(EnumChatFormatting.GRAY + playerHit.getName() + " was added to your friends.");
+                    CommandOutput.success("Added " + EnumChatFormatting.WHITE + playerHit.getName() + EnumChatFormatting.GREEN + " to your friends.");
                 } else {
                     FriendUtil.removeFriend(playerHit);
                     if (Tempu.instance.getHudConfig() != null) {
                         Tempu.instance.getHudConfig().saveHud();
                     }
-                    PlayerUtil.send(EnumChatFormatting.GRAY + playerHit.getName() + " was removed from your friends.");
+                    CommandOutput.success("Removed " + EnumChatFormatting.WHITE + playerHit.getName() + EnumChatFormatting.GREEN + " from your friends.");
                 }
             }
 

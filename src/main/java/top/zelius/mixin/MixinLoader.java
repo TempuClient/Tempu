@@ -6,7 +6,7 @@ import org.spongepowered.asm.launch.MixinBootstrap;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 
-import top.zelius.mixin.transformer.CapeImageBufferTransformer;
+import top.zelius.mixin.transformer.ResourcePackIconTransformer;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 
 @IFMLLoadingPlugin.MCVersion("1.8.9")
@@ -14,7 +14,7 @@ public class MixinLoader implements IFMLLoadingPlugin {
 
 	public MixinLoader() {
 		MixinBootstrap.init();
-		Mixins.addConfiguration("mixins.haru.json");
+		Mixins.addConfiguration("mixins.tempu.json");
 		MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT);
 	}
 
@@ -40,7 +40,6 @@ public class MixinLoader implements IFMLLoadingPlugin {
 
 	@Override
 	public String[] getASMTransformerClass() {
-		return new String[] { 
-				CapeImageBufferTransformer.class.getName()};
+		return new String[] { ResourcePackIconTransformer.class.getName() };
 	}
 }

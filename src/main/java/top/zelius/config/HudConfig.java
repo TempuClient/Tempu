@@ -1,5 +1,6 @@
 package top.zelius.config;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import static top.zelius.ui.clickgui.EditHudPositionScreen.ArrayListX;
 import static top.zelius.ui.clickgui.EditHudPositionScreen.ArrayListY;
 
@@ -15,10 +16,9 @@ import java.util.Scanner;
 
 import top.zelius.Tempu;
 import top.zelius.ui.clickgui.tempu.ClickGUI;
-import top.zelius.utils.Loona;
 import top.zelius.utils.pos.PositionUtil;
 
-public class HudConfig implements Loona {
+public class HudConfig {
   private final File configFile;
   private final File configDir;
   private final String fileName = "config";

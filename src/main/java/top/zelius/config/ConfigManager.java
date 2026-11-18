@@ -1,5 +1,6 @@
 package top.zelius.config;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -17,9 +18,8 @@ import com.google.gson.JsonSyntaxException;
 import top.zelius.Tempu;
 import top.zelius.module.impl.Module;
 import top.zelius.module.impl.visuals.ClickGui;
-import top.zelius.utils.Loona;
 
-public class ConfigManager implements Loona {
+public class ConfigManager {
   public final File configDirectory = new File(mc.mcDataDir + File.separator + "Tempu" + File.separator + "configs");
 
   private Config config;

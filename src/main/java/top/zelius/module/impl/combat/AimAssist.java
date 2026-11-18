@@ -41,7 +41,6 @@ public class AimAssist extends Module {
   private BooleanValue centerAim = new BooleanValue("Instant Aim Centering", false);
   private BooleanValue killSecure = new BooleanValue("Kill Secure", false);
   private SliderValue killSecureHearts = new SliderValue("Kill Secure Hearts", 4, 1, 10, 0.5);
-  private BooleanValue ignoreFriendlyEntities = new BooleanValue("Ignore Friendly Entities", false);
   private BooleanValue ignoreTeammates = new BooleanValue("Ignore Teammates", false);
   private BooleanValue ignoreDiamondArmor = new BooleanValue("Ignore Diamond Armor", false);
   private BooleanValue aimAtInvisibleEnemies = new BooleanValue("Aim at Invisible Enemies", false);
@@ -55,7 +54,7 @@ public class AimAssist extends Module {
     this.registerSetting(horizontalAimSpeed, horizontalAimFineTuning, horizontalRandomization,
         horizontalRandomizationAmount, fieldOfView, enemyDetectionRange, verticalAlignmentCheck,
         verticalRandomization, verticalRandomizationAmount, verticalAimSpeed, verticalAimFineTuning, clickAim,
-        centerAim, killSecure, killSecureHearts, ignoreFriendlyEntities, ignoreTeammates,
+        centerAim, killSecure, killSecureHearts, ignoreTeammates,
         ignoreDiamondArmor, aimAtInvisibleEnemies, lineOfSightCheck, disableAimWhileBreakingBlock, weaponOnly);
   }
 
@@ -142,9 +141,10 @@ public class AimAssist extends Module {
       if (entityPlayer.isInvisible() && !aimAtInvisibleEnemies.isToggled())
         continue;
 
-      double dist = playerPos.distanceTo(entityPlayer);
-      if (isFriend(entityPlayer) && ignoreFriendlyEntities.isToggled())
+      if (FriendUtil.isAFriend(entityPlayer))
         continue;
+
+      double dist = playerPos.distanceTo(entityPlayer);
       if (ignoreTeammates.isToggled() && isTeamMate(entityPlayer))
         continue;
       if (ignoreDiamondArmor.isToggled() && hasDiamondArmor(entityPlayer))
@@ -203,10 +203,6 @@ public class AimAssist extends Module {
     if (mouseOverEntity.isToggled() && mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY)
       return true;
     return disableAimWhileBreakingBlock.isToggled() && mc.playerController.isHittingBlock;
-  }
-
-  private boolean isFriend(EntityPlayer player) {
-    return FriendUtil.isAFriend(player);
   }
 
   private boolean isTeamMate(EntityPlayer player) {

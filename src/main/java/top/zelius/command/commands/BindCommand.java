@@ -4,35 +4,37 @@ import top.zelius.Tempu;
 import top.zelius.command.Command;
 import top.zelius.module.impl.Module;
 import top.zelius.utils.misc.KeybindUtil;
+import net.minecraft.util.EnumChatFormatting;
 
 public class BindCommand extends Command {
 
 	public BindCommand() {
-		super("Bind", "Sets binds for modules", "b", ".bind <module> <key>");
+		super("Bind", "Set the key of a module", "b", ".bind <module> <key>");
 	}
 
 	@Override
 	public void onExecute(String[] args) {
 		if (args.length != 2) {
-			this.sendChat(getColor("Red") + "Syntax Error.");
+			usage();
 			return;
 		}
 
-		String key = args[0];
-		String value = args[1];
+		String moduleName = args[0];
+		String key = args[1];
 
-		if (key.equals(Tempu.instance.getCommandManager().getPrefix())) {
-			key = "none";
+		if (moduleName.equals(Tempu.instance.getCommandManager().getPrefix())) {
+			moduleName = "none";
 		}
 
-		Module mod = Tempu.instance.getModuleManager().getModule(key);
-
-		if (mod != null) {
-			KeybindUtil.instance.bind(mod, KeybindUtil.instance.toInt(value));
-			this.sendChat(String.format("Bound %s to %s!", mod.getModuleInfo().name(), value));
-			Tempu.instance.getConfigManager().save();
-		} else {
-			this.sendChat(getColor("Red") + "Key or module §cwas not found!", value);
+		Module module = Tempu.instance.getModuleManager().getModule(moduleName);
+		if (module == null) {
+			error("Module " + EnumChatFormatting.WHITE + moduleName + EnumChatFormatting.RED + " was not found.");
+			return;
 		}
+
+		KeybindUtil.instance.bind(module, KeybindUtil.instance.toInt(key));
+		success("Bound " + EnumChatFormatting.WHITE + module.getModuleInfo().name() + EnumChatFormatting.GREEN
+				+ " to " + EnumChatFormatting.WHITE + key.toUpperCase() + EnumChatFormatting.GREEN + ".");
+		Tempu.instance.getConfigManager().save();
 	}
 }

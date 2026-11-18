@@ -7,11 +7,12 @@ import top.zelius.command.Command;
 import top.zelius.event.impl.EventLink;
 import top.zelius.event.impl.netty.PacketEvent;
 import net.minecraft.network.play.server.S32PacketConfirmTransaction;
+import net.minecraft.util.EnumChatFormatting;
 
 public class TransactionCommand extends Command {
 	
 	public TransactionCommand() {
-		super("Transaction", "Show server transaction IDs", "s32", ".transaction");
+		super("Transaction", "Toggle logging of server transaction IDs", "s32", ".transaction");
         Tempu.instance.getEventBus().register(this);
 	}
 
@@ -19,14 +20,17 @@ public class TransactionCommand extends Command {
 
     @Override
     public void onExecute(String[] args) {
-        toggle.set(!toggle.get());
+        boolean enabled = !toggle.get();
+        toggle.set(enabled);
+        info("Transaction logging " + (enabled ? EnumChatFormatting.GREEN + "enabled" : EnumChatFormatting.RED + "disabled")
+                + EnumChatFormatting.GRAY + ".");
     }
 
     @EventLink
     public void onPacket(PacketEvent e) {
         if (!toggle.get()) return;
         if (e.getPacket() instanceof S32PacketConfirmTransaction) {
-            this.sendChat(getColor("Red") + " [Transaction ID]: " + getColor("White") + ((S32PacketConfirmTransaction) e.getPacket()).getActionNumber());
+            info("Transaction ID: " + EnumChatFormatting.WHITE + ((S32PacketConfirmTransaction) e.getPacket()).getActionNumber());
         }
     }
 }

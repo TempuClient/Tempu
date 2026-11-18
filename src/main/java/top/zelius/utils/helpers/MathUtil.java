@@ -7,13 +7,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
-import top.zelius.utils.Loona;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.minecraft.util.StringUtils;
 
 @UtilityClass
-public class MathUtil implements Loona {
+public class MathUtil {
 
 	@Getter private final Random rand = new Random();
 	

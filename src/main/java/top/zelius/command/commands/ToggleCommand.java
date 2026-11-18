@@ -7,28 +7,27 @@ import net.minecraft.util.EnumChatFormatting;
 
 public class ToggleCommand extends Command {
 
-    public ToggleCommand() {
-		super("Toggle", "Toggles modules", "t", ".toggle");
+	public ToggleCommand() {
+		super("Toggle", "Toggle a module on or off", "t", ".toggle <module>");
 	}
 
 	@Override
-    public void onExecute(String[] args) {
-        if (args.length != 1) {
-        	this.sendChat(getColor("Gray") + " " + getAll());
-        } else {
-            String module = args[0];
-            Module mod = Tempu.instance.getModuleManager().getModule(module);
-            if (mod == null) {
-            	this.sendChat(getColor("Red") + " Module not found!");
-            } else {
-            	Tempu.instance.getModuleManager().getModule(module).toggle();
-                this.sendChat(getColor("White") + " %s " + getColor("Gray") + "%s", Tempu.instance.getModuleManager().getModule(module).getModuleInfo().name(), Tempu.instance.getModuleManager().getModule(module).isEnabled() ? EnumChatFormatting.GREEN + "enabled": getColor("Red") + "disabled.");
-                Tempu.instance.getConfigManager().save();
-            }
-        }
-    }
+	public void onExecute(String[] args) {
+		if (args.length != 1) {
+			usage();
+			return;
+		}
 
-    public String getAll() {
-        return syntax + " - " + desc;
-    }
+		Module module = Tempu.instance.getModuleManager().getModule(args[0]);
+		if (module == null) {
+			error("Module " + EnumChatFormatting.WHITE + args[0] + EnumChatFormatting.RED + " not found.");
+			return;
+		}
+
+		module.toggle();
+		String state = module.isEnabled() ? EnumChatFormatting.GREEN + "enabled" : EnumChatFormatting.RED + "disabled";
+		info(EnumChatFormatting.WHITE + module.getModuleInfo().name() + EnumChatFormatting.GRAY + " was " + state
+				+ EnumChatFormatting.GRAY + ".");
+		Tempu.instance.getConfigManager().save();
+	}
 }

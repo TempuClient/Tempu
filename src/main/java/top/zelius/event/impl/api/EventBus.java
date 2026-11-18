@@ -2,61 +2,63 @@ package top.zelius.event.impl.api;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import top.zelius.event.Event;
 import top.zelius.event.impl.EventLink;
 
 /**
- * The EventBus class is responsible for managing and dispatching events to registered objects.
+ * Dispatches events to registered listeners. A listener method is any method
+ * annotated with {@link EventLink} that takes exactly one parameter whose type is
+ * the exact class of the posted event.
  */
 public class EventBus {
 
-    /**
-     * A list of registered objects.
-     */
-	private CopyOnWriteArrayList<Object> r = new CopyOnWriteArrayList<>();
+	private final CopyOnWriteArrayList<Object> listeners = new CopyOnWriteArrayList<>();
+	private final Map<Class<?>, List<Method>> handlerCache = new ConcurrentHashMap<>();
 
-    /**
-     * Registers an object to receive events.
-     *
-     * @param object The object to register.
-     */
-	public void register(Object o) {
-		if(r.contains(o)) return;
-		r.add(o);
+	public void register(Object listener) {
+		listeners.addIfAbsent(listener);
 	}
 
-    /**
-     * Unregisters an object to stop receiving events.
-     *
-     * @param object The object to unregister.
-     */
-	public void unregister(Object o) {
-		r.remove(o);
+	public void unregister(Object listener) {
+		listeners.remove(listener);
 	}
 
-    /**
-     * Posts an event to all registered objects that have methods annotated with @EventLink and matching parameter types.
-     *
-     * @param event The event to post.
-     */
-	public void post(Event e) {
-		for(Object o : r) {
-			Class<?> c = o.getClass();
-			Method[] m = c.getDeclaredMethods();
-			for(Method me : m) {
-				if(me.isAnnotationPresent(EventLink.class) &&
-						me.getParameterCount() == 1 &&
-						me.getParameterTypes()[0] == e.getClass() &&
-						me.getDeclaringClass().isAssignableFrom(c)) {
-					try {
-						me.invoke(o, e);
-					} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
-						ex.printStackTrace();
-					}
+	public void post(Event event) {
+		for (Object listener : listeners) {
+			for (Method handler : handlersOf(listener.getClass())) {
+				if (handler.getParameterTypes()[0] == event.getClass()) {
+					invoke(listener, handler, event);
 				}
 			}
+		}
+	}
+
+	private List<Method> handlersOf(Class<?> listenerClass) {
+		return handlerCache.computeIfAbsent(listenerClass, EventBus::findHandlers);
+	}
+
+	private static List<Method> findHandlers(Class<?> listenerClass) {
+		List<Method> handlers = new ArrayList<>();
+		for (Method method : listenerClass.getDeclaredMethods()) {
+			if (method.isAnnotationPresent(EventLink.class) && method.getParameterCount() == 1) {
+				handlers.add(method);
+			}
+		}
+		return Collections.unmodifiableList(handlers);
+	}
+
+	private static void invoke(Object listener, Method handler, Event event) {
+		try {
+			handler.invoke(listener, event);
+		} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+			e.printStackTrace();
 		}
 	}
 }

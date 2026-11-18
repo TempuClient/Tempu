@@ -1,6 +1,7 @@
 package top.zelius.utils.client;
 
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -10,7 +11,6 @@ import java.util.Map;
 
 import org.lwjgl.opengl.GL11;
 
-import top.zelius.utils.Loona;
 import top.zelius.utils.blur.GaussianFilter;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.gui.Gui;
@@ -35,7 +35,7 @@ import net.minecraft.util.Timer;
 import net.minecraft.util.Vec3;
 
 @UtilityClass
-public class RenderUtil implements Loona {
+public class RenderUtil {
 	
     private final Map<Integer, Integer> shadowCache = new HashMap<>();
 	

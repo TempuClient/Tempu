@@ -1,8 +1,10 @@
 package top.zelius.ui.clickgui.tempu.impl.api;
 
-import top.zelius.utils.Loona;
+import net.minecraft.client.Minecraft;
 
-public class Component implements Loona {
+public class Component {
+
+    protected static final Minecraft mc = Minecraft.getMinecraft();
 
 	/** Layout actual (lo asigna el padre antes de dibujar). */
 	protected int x;

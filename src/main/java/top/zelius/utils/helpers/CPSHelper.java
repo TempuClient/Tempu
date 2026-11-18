@@ -2,31 +2,34 @@ package top.zelius.utils.helpers;
 
 import java.util.concurrent.atomic.AtomicLongArray;
 
-public class CPSHelper {
+/** Tracks clicks per second for each mouse button. */
+public final class CPSHelper {
 
     private static final int MAX_CPS = 500;
-    private static final AtomicLongArray[] TIMESTAMP_BUFFERS = new AtomicLongArray[MouseButton.values().length];
+    private static final long WINDOW_MS = 1000L;
+    private static final AtomicLongArray[] TIMESTAMPS = new AtomicLongArray[MouseButton.values().length];
 
     static {
-        for (int i = 0; i < TIMESTAMP_BUFFERS.length; i++) {
-            TIMESTAMP_BUFFERS[i] = new AtomicLongArray(MAX_CPS);
+        for (int i = 0; i < TIMESTAMPS.length; i++) {
+            TIMESTAMPS[i] = new AtomicLongArray(MAX_CPS);
         }
     }
 
+    private CPSHelper() {
+    }
+
     public static void registerClick(MouseButton button) {
-        int index = button.getIndex();
-        int slot = (int) (System.currentTimeMillis() % MAX_CPS);
-        TIMESTAMP_BUFFERS[index].set(slot, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        TIMESTAMPS[button.ordinal()].set((int) (now % MAX_CPS), now);
     }
 
     public static int getCPS(MouseButton button) {
-        int index = button.getIndex();
-        long currentTime = System.currentTimeMillis();
+        AtomicLongArray timestamps = TIMESTAMPS[button.ordinal()];
+        long threshold = System.currentTimeMillis() - WINDOW_MS;
         int count = 0;
 
         for (int i = 0; i < MAX_CPS; i++) {
-            long timestamp = TIMESTAMP_BUFFERS[index].get(i);
-            if (timestamp > currentTime - 1000L) {
+            if (timestamps.get(i) > threshold) {
                 count++;
             }
         }
@@ -35,16 +38,6 @@ public class CPSHelper {
     }
 
     public enum MouseButton {
-        LEFT(0), MIDDLE(1), RIGHT(2);
-
-        private int index;
-
-        MouseButton(int index) {
-            this.index = index;
-        }
-
-        public int getIndex() {
-            return index;
-        }
+        LEFT, MIDDLE, RIGHT
     }
 }

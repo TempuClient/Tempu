@@ -1,5 +1,6 @@
 package top.zelius.module.impl;
 
+import net.minecraft.client.Minecraft;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -13,18 +14,19 @@ import top.zelius.Tempu;
 import top.zelius.module.impl.api.ModuleInfo;
 import top.zelius.module.setting.Setting;
 import top.zelius.module.setting.impl.BooleanValue;
-import top.zelius.utils.Loona;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class Module implements Loona {
+public class Module {
+
+    protected static final Minecraft mc = Minecraft.getMinecraft();
     private List<Setting> settings = new ArrayList<>();
     private String suffix = "";
-    private boolean isToggled = false;
+    private boolean keyHeld = false;
     private boolean enabled = false;
-    private boolean hidden = true;
+    private boolean listed = true;
     private int key = 0;
     private ModuleInfo moduleInfo;
 
@@ -89,12 +91,11 @@ public class Module implements Loona {
 
     public void keybind() {
         if (this.key != 0 && this.canBeEnabled()) {
-            if (!this.isToggled && Keyboard.isKeyDown(this.key)) {
+            boolean down = Keyboard.isKeyDown(this.key);
+            if (down && !this.keyHeld) {
                 this.toggle();
-                this.isToggled = true;
-            } else if (!Keyboard.isKeyDown(this.key)) {
-                this.isToggled = false;
             }
+            this.keyHeld = down;
         }
     }
 

@@ -1,9 +1,9 @@
 package top.zelius.utils.network;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.util.ArrayList;
 import java.util.List;
 
-import top.zelius.utils.Loona;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.INetHandlerPlayClient;
 import net.minecraft.network.play.server.S00PacketKeepAlive;
@@ -78,7 +78,7 @@ import net.minecraft.network.play.server.S47PacketPlayerListHeaderFooter;
 import net.minecraft.network.play.server.S48PacketResourcePackSend;
 import net.minecraft.network.play.server.S49PacketUpdateEntityNBT;
 
-public class PacketUtil implements Loona {
+public class PacketUtil {
     public static List<Packet<?>> skipSendEvent = new ArrayList<>();
     public static List<Packet<?>> skipReceiveEvent = new ArrayList<>();
 

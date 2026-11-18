@@ -2,11 +2,11 @@ package top.zelius.command.commands;
 
 import java.util.List;
 
-import net.minecraft.client.Minecraft;
 import top.zelius.command.Command;
 import top.zelius.ui.auth.AccountManager;
 import top.zelius.ui.auth.MicrosoftAccount;
 import top.zelius.ui.auth.MicrosoftLogin;
+import net.minecraft.util.EnumChatFormatting;
 
 /**
  * .link            -> abre el login de Microsoft, guarda la cuenta e inicia sesión con ella.
@@ -33,48 +33,48 @@ public class LinkCommand extends Command {
 			break;
 		case "use":
 			if (args.length < 2) {
-				say(getColor("Red") + "Usage: .link use <name>");
+				usage();
 				return;
 			}
 			use(args[1]);
 			break;
 		case "remove":
 			if (args.length < 2) {
-				say(getColor("Red") + "Usage: .link remove <name>");
+				usage();
 				return;
 			}
 			if (AccountManager.INSTANCE.remove(args[1])) {
-				say(getColor("Green") + "Removed " + args[1]);
+				success("Removed account " + args[1] + ".");
 			} else {
-				say(getColor("Red") + "No saved account named " + args[1]);
+				error("No saved account named " + args[1] + ".");
 			}
 			break;
 		default:
-			say(getColor("Red") + "Usage: .link [list|use <name>|remove <name>]");
+			usage();
 		}
 	}
 
 	private void link() {
-		say(getColor("Yellow") + "Opening Microsoft login... (link copied to clipboard, paste it in your browser if it does not open)");
+		warn("Opening Microsoft login... (link copied to clipboard, paste it in your browser if it does not open)");
 		new Thread(() -> {
 			try {
 				MicrosoftAccount account = new MicrosoftAccount("", "", "", "");
 				MicrosoftLogin.getRefreshToken(refreshToken -> {
 					if (refreshToken == null || refreshToken.isEmpty()) {
-						say(getColor("Red") + "Microsoft login failed.");
+						later(() -> error("Microsoft login failed."));
 						return;
 					}
 					account.setRefreshToken(refreshToken);
 					if (account.login()) {
 						AccountManager.INSTANCE.addMicrosoft(account);
-						say(getColor("Green") + "Linked and saved " + account.getName());
+						later(() -> success("Linked and saved " + account.getName() + "."));
 					} else {
-						say(getColor("Red") + (MicrosoftLogin.lastError.isEmpty() ? "Could not log in." : MicrosoftLogin.lastError));
+						later(() -> error(MicrosoftLogin.lastError.isEmpty() ? "Could not log in." : MicrosoftLogin.lastError));
 					}
 				});
 			} catch (Exception e) {
 				e.printStackTrace();
-				say(getColor("Red") + "Could not start Microsoft login.");
+				later(() -> error("Could not start Microsoft login."));
 			}
 		}, "Tempu-Link").start();
 	}
@@ -82,33 +82,32 @@ public class LinkCommand extends Command {
 	private void list() {
 		List<AccountManager.Saved> accounts = AccountManager.INSTANCE.getAccounts();
 		if (accounts.isEmpty()) {
-			say(getColor("Gray") + "No saved accounts. Use .link to add one.");
+			info("No saved accounts. Use .link to add one.");
 			return;
 		}
 		for (AccountManager.Saved s : accounts) {
-			say(getColor("Green") + " - " + getColor("White") + s.name + getColor("Gray") + " ["
-					+ (s.isMicrosoft() ? "Microsoft" : "Cracked") + "]");
+			info(" - " + EnumChatFormatting.WHITE + s.name + EnumChatFormatting.DARK_GRAY + " ["
+					+ EnumChatFormatting.GRAY + (s.isMicrosoft() ? "Microsoft" : "Cracked") + EnumChatFormatting.DARK_GRAY + "]");
 		}
 	}
 
 	private void use(String name) {
 		AccountManager.Saved saved = AccountManager.INSTANCE.find(name);
 		if (saved == null) {
-			say(getColor("Red") + "No saved account named " + name);
+			error("No saved account named " + name + ".");
 			return;
 		}
 		new Thread(() -> {
 			if (AccountManager.INSTANCE.login(saved)) {
-				say(getColor("Green") + "Logged in as " + saved.name);
+				later(() -> success("Logged in as " + saved.name + "."));
 			} else {
-				say(getColor("Red") + (AccountManager.INSTANCE.lastError.isEmpty() ? "Login failed." : AccountManager.INSTANCE.lastError));
+				later(() -> error(AccountManager.INSTANCE.lastError.isEmpty() ? "Login failed." : AccountManager.INSTANCE.lastError));
 			}
 		}, "Tempu-Link").start();
 	}
 
 	/** El chat solo se toca desde el hilo principal del juego. */
-	private void say(String text) {
-		Minecraft m = Minecraft.getMinecraft();
-		m.addScheduledTask(() -> sendChat("%s", text));
+	private void later(Runnable action) {
+		mc.addScheduledTask(action);
 	}
 }

@@ -1,5 +1,6 @@
 package top.zelius.utils.misc;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Random;
 
@@ -10,7 +11,6 @@ import top.zelius.Tempu;
 import top.zelius.module.impl.combat.AutoClick;
 import top.zelius.module.setting.impl.DoubleSliderValue;
 import top.zelius.module.setting.impl.SliderValue;
-import top.zelius.utils.Loona;
 import top.zelius.utils.helpers.MathUtil;
 import top.zelius.utils.player.PlayerUtil;
 import lombok.experimental.UtilityClass;
@@ -36,7 +36,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 @UtilityClass
-public class ClickUtil implements Loona {
+public class ClickUtil {
 	private boolean breakHeld;
 	private int invClick;
 	private long leftDelay = 50L;

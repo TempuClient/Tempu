@@ -1,9 +1,9 @@
 package top.zelius.utils.misc;
 
-import java.util.Arrays;
 import java.util.List;
 
 import top.zelius.Tempu;
+import top.zelius.module.ModuleManager;
 import top.zelius.module.impl.Module;
 import top.zelius.module.impl.other.AutoLeave;
 import top.zelius.module.impl.other.Autoplay;
@@ -21,38 +21,38 @@ import top.zelius.module.impl.visuals.HUD;
 import top.zelius.module.impl.visuals.Nametags;
 import top.zelius.module.impl.visuals.Trajectories;
 
-public class HiddenUtil {
+/** Controls which "render only" modules appear in the HUD module list. */
+public final class HiddenUtil {
+
+	private static final Class<?>[] NON_COMBAT_MODULES = {
+			Tweaks.class,
+			Ambience.class,
+			ClickGui.class,
+			Fullbright.class,
+			HUD.class,
+			Nametags.class,
+			CpsDisplay.class,
+			ESP.class,
+			FreeLook.class,
+			Trajectories.class,
+			Sprint.class,
+			AutoLeave.class,
+			Autoplay.class,
+			Inventory.class,
+			MidClick.class
+	};
+
+	private HiddenUtil() {
+	}
+
+	/** Shows or hides the render-only modules in the module list. */
 	public static void setVisible(boolean visible) {
-	    if (Tempu.instance.getModuleManager() != null) {
-	        List<Class<? extends Module>> modules = Arrays.asList(
-	        		Tweaks.class,
-	        		
-	        		Ambience.class,
-	        		ClickGui.class,
-	        		Fullbright.class,
-	        		HUD.class,
-	        		Nametags.class,
-	        		CpsDisplay.class,
-	        		ESP.class,
-	        		FreeLook.class,
-	        		Fullbright.class,
-	        		Nametags.class,
-	        		Trajectories.class,
-	        		
-	        		Sprint.class,
-	        		
-	        		AutoLeave.class,
-	        		Autoplay.class,
-	        		Inventory.class,
-	        		MidClick.class
+		ModuleManager moduleManager = Tempu.instance.getModuleManager();
+		if (moduleManager == null) {
+			return;
+		}
 
-	        );
-
-	        List<Module> x = Tempu.instance.getModuleManager().getModule(modules.toArray(new Class<?>[0]));
-
-	        for (Module m : x) {
-	            m.setHidden(visible);
-	        }
-	    }
+		List<Module> modules = moduleManager.getModule(NON_COMBAT_MODULES);
+		modules.forEach(module -> module.setListed(visible));
 	}
 }

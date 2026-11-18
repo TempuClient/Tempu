@@ -7,76 +7,86 @@ import java.io.IOException;
 import top.zelius.Tempu;
 import top.zelius.command.Command;
 import top.zelius.config.Config;
+import top.zelius.config.ConfigManager;
+import net.minecraft.util.EnumChatFormatting;
 
 public class ConfigCommand extends Command {
 
 	public ConfigCommand() {
-		super("Config", "Save or load your config", "cfg", ".cfg load/save <name>");
+		super("Config", "Save, load or remove configs", "cfg", ".cfg <load|save|remove|list|folder> [name]");
 	}
 
 	@Override
 	public void onExecute(String[] args) {
 		Tempu.instance.saveAll();
-	    
-	    if (args.length == 1) {
-	        if (args[0].equalsIgnoreCase("list")) {
-	            this.listConfigs();
-	        } else if (args[0].equalsIgnoreCase("folder") || args[0].equalsIgnoreCase("open")) {
-                try {
-                    Desktop desktop = Desktop.getDesktop();
-                    File dirToOpen = new File(String.valueOf(Tempu.instance.getConfigManager().configDirectory));
-                    desktop.open(dirToOpen);
-                } catch (IllegalArgumentException | IOException ex) {
-                }
-	        }
-	    } else if (args.length == 2) {
-	        if (args[0].equalsIgnoreCase("load")) {
-	            boolean found = false;
-	            for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
-	                if (config.getName().equalsIgnoreCase(args[1])) {
-	                    found = true;
-	                    Tempu.instance.getConfigManager().setConfig(config);
-	                    this.sendChat(getColor("Gray") + " Loaded config!");
-	                    break;
-	                }
-	            }
-	            
-	            if (!found) {
-	                this.sendChat(getColor("Red") + " Unable to find a config with the name " + args[1]);
-	            }
+		ConfigManager configs = Tempu.instance.getConfigManager();
 
-	        } else if (args[0].equalsIgnoreCase("save")) {
-	            Tempu.instance.getConfigManager().copyConfig(Tempu.instance.getConfigManager().getConfig(),
-	                    args[1] + ".json");
-
-	            this.sendChat(getColor("Gray") + " Saved as " + args[1] + "!");
-	            Tempu.instance.getConfigManager().discoverConfigs();
-	            
-	        } else if (args[0].equalsIgnoreCase("remove")) {
-	            boolean found = false;
-	            for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
-	                if (config.getName().equalsIgnoreCase(args[1])) {
-	                    Tempu.instance.getConfigManager().deleteConfig(config);
-	                    found = true;
-	                    this.sendChat(getColor("Gray") + " Removed " + args[1] + " successfully!");
-	                    break;
-	                }
-	            }
-	            
-	            if (!found) {
-	                this.sendChat(getColor("Red") + " Failed to delete " + args[1]);
-	            }
-	        } else {
-	            this.sendChat(getColor("Red") + " Syntax Error.");
-	            this.sendChat(getColor("Red") + " Use: .config remove <config name>");
-	        }
-	    }
-	}
-	
-	private void listConfigs() {
-		this.sendChat(getColor("Green") + " Available configs: ");
-		for (Config config : Tempu.instance.getConfigManager().getConfigs()) {
-			this.sendChat(" " + getColor("Gray") + config.getName());
+		if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
+			listConfigs(configs);
+		} else if (args.length == 1 && (args[0].equalsIgnoreCase("folder") || args[0].equalsIgnoreCase("open"))) {
+			openFolder(configs);
+		} else if (args.length == 2 && args[0].equalsIgnoreCase("load")) {
+			load(configs, args[1]);
+		} else if (args.length == 2 && args[0].equalsIgnoreCase("save")) {
+			save(configs, args[1]);
+		} else if (args.length == 2 && args[0].equalsIgnoreCase("remove")) {
+			remove(configs, args[1]);
+		} else {
+			usage();
 		}
+	}
+
+	private void load(ConfigManager configs, String name) {
+		Config config = find(configs, name);
+		if (config == null) {
+			error("No config named " + highlight(name) + EnumChatFormatting.RED + ".");
+			return;
+		}
+		configs.setConfig(config);
+		success("Loaded config " + highlight(config.getName()) + EnumChatFormatting.GREEN + ".");
+	}
+
+	private void save(ConfigManager configs, String name) {
+		configs.copyConfig(configs.getConfig(), name + ".json");
+		configs.discoverConfigs();
+		success("Saved config as " + highlight(name) + EnumChatFormatting.GREEN + ".");
+	}
+
+	private void remove(ConfigManager configs, String name) {
+		Config config = find(configs, name);
+		if (config == null) {
+			error("No config named " + highlight(name) + EnumChatFormatting.RED + ".");
+			return;
+		}
+		configs.deleteConfig(config);
+		success("Removed config " + highlight(config.getName()) + EnumChatFormatting.GREEN + ".");
+	}
+
+	private void listConfigs(ConfigManager configs) {
+		info("Available configs (" + configs.getConfigs().size() + "):");
+		for (Config config : configs.getConfigs()) {
+			info(" - " + highlight(config.getName()));
+		}
+	}
+
+	private void openFolder(ConfigManager configs) {
+		try {
+			Desktop.getDesktop().open(new File(String.valueOf(configs.configDirectory)));
+		} catch (IllegalArgumentException | IOException | UnsupportedOperationException e) {
+			error("Could not open the config folder.");
+		}
+	}
+
+	private Config find(ConfigManager configs, String name) {
+		for (Config config : configs.getConfigs()) {
+			if (config.getName().equalsIgnoreCase(name)) {
+				return config;
+			}
+		}
+		return null;
+	}
+
+	private String highlight(String text) {
+		return EnumChatFormatting.WHITE + text;
 	}
 }

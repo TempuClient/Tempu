@@ -1,12 +1,12 @@
 package top.zelius.module;
 
+import static top.zelius.utils.MinecraftHolder.mc;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import top.zelius.Tempu;
 import top.zelius.module.impl.Module;
 import top.zelius.module.impl.api.Category;
 import top.zelius.module.impl.combat.*;
@@ -14,18 +14,13 @@ import top.zelius.module.impl.exploit.*;
 import top.zelius.module.impl.other.*;
 import top.zelius.module.impl.player.*;
 import top.zelius.module.impl.visuals.*;
-import top.zelius.utils.Loona;
 import net.minecraft.client.gui.FontRenderer;
 
-public class ModuleManager implements Loona {
+public class ModuleManager {
 
   private final List<Module> modules = new ArrayList<>();
-  private boolean initialized = false;
 
   public ModuleManager() {
-    if (initialized)
-      return;
-
     addModule(
         // combat
         new AutoClick(),
@@ -84,7 +79,6 @@ public class ModuleManager implements Loona {
         new Tweaks()
 
     );
-    initialized = true;
   }
 
   public void addModule(Module... s) {
@@ -92,15 +86,12 @@ public class ModuleManager implements Loona {
   }
 
   public Module getModule(String name) {
-    return initialized
-        ? modules.stream().filter(module -> module.getModuleInfo().name().equalsIgnoreCase(name)).findFirst()
-            .orElse(null)
-        : null;
+    return modules.stream().filter(module -> module.getModuleInfo().name().equalsIgnoreCase(name)).findFirst()
+        .orElse(null);
   }
 
   public Module getModule(Class<? extends Module> clazz) {
-    return initialized ? modules.stream().filter(module -> module.getClass().equals(clazz)).findFirst().orElse(null)
-        : null;
+    return modules.stream().filter(module -> module.getClass().equals(clazz)).findFirst().orElse(null);
   }
 
   public List<Module> getModule() {
@@ -108,37 +99,31 @@ public class ModuleManager implements Loona {
   }
 
   public List<Module> getModule(Class<?>[] classes) {
-    return initialized
-        ? modules.stream().filter(module -> Arrays.stream(classes).anyMatch(clazz -> module.getClass().equals(clazz)))
-            .collect(Collectors.toList())
-        : Collections.emptyList();
+    return modules.stream().filter(module -> Arrays.stream(classes).anyMatch(clazz -> module.getClass().equals(clazz)))
+        .collect(Collectors.toList());
   }
 
   public List<Module> getCategory(Category category) {
-    return initialized ? modules.stream().filter(module -> module.getModuleInfo().category().equals(category))
-        .collect(Collectors.toList()) : Collections.emptyList();
+    return modules.stream().filter(module -> module.getModuleInfo().category().equals(category))
+        .collect(Collectors.toList());
   }
 
   public void sort() {
-    HUD hud = (HUD) Tempu.instance.getModuleManager().getModule(HUD.class);
-    modules.sort((o1,
-        o2) -> mc.fontRendererObj
-            .getStringWidth(o2.getModuleInfo().name() + (hud.suffix.isToggled() ? o2.getSuffix() : ""))
-            - mc.fontRendererObj
-                .getStringWidth(o1.getModuleInfo().name() + (hud.suffix.isToggled() ? o1.getSuffix() : "")));
+    HUD hud = (HUD) getModule(HUD.class);
+    modules.sort(Comparator.comparingInt((Module module) -> listedWidth(module, hud.suffix.isToggled())).reversed());
+  }
+
+  private int listedWidth(Module module, boolean withSuffix) {
+    return mc.fontRendererObj.getStringWidth(module.getModuleInfo().name() + (withSuffix ? module.getSuffix() : ""));
   }
 
   public int getLongestActiveModule(FontRenderer fontRenderer) {
-    return initialized
-        ? modules.stream().filter(Module::isEnabled)
-            .mapToInt(module -> fontRenderer.getStringWidth(module.getModuleInfo().name())).max().orElse(0)
-        : 0;
+    return modules.stream().filter(Module::isEnabled)
+        .mapToInt(module -> fontRenderer.getStringWidth(module.getModuleInfo().name())).max().orElse(0);
   }
 
   public int getBoxHeight(FontRenderer fontRenderer, int margin) {
-    return initialized
-        ? modules.stream().filter(Module::isEnabled).mapToInt(module -> fontRenderer.FONT_HEIGHT + margin).sum()
-        : 0;
+    return modules.stream().filter(Module::isEnabled).mapToInt(module -> fontRenderer.FONT_HEIGHT + margin).sum();
   }
 
   public int numberOfModules() {
