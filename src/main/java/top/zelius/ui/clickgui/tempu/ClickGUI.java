@@ -503,8 +503,13 @@ public class ClickGUI extends GuiScreen {
     }
 
     if (inViewport(mouseX, mouseY)) {
-      for (ModuleComp m : currentList()) {
+      // Copia: un modulo puede abrir otra pantalla al activarse (p.ej. PitBot) y
+      // onGuiClosed() limpia "results" mientras se itera.
+      for (ModuleComp m : new ArrayList<>(currentList())) {
         m.mouseClicked(mouseX, mouseY, mouseButton);
+        if (mc.currentScreen != this) {
+          break;
+        }
       }
     }
   }

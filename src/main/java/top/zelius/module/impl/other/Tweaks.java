@@ -15,9 +15,10 @@ public class Tweaks extends Module {
 	private BooleanValue noJumpDelay = new BooleanValue("No Jump Delay", true);
 	public BooleanValue noHurtCam = new BooleanValue("No Hurt Cam", true);
 	public BooleanValue noScoreboard = new BooleanValue("No Scoreboard", false);
+	public BooleanValue noBossBar = new BooleanValue("No Boss Bar", false);
 
 	public Tweaks() {
-		this.registerSetting(noClickDelay, noJumpDelay, noHurtCam);
+		this.registerSetting(noClickDelay, noJumpDelay, noHurtCam, noScoreboard, noBossBar);
 	}
 
 	@EventLink

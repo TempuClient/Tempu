@@ -23,7 +23,10 @@ public class Ambience extends Module {
 	@EventLink
 	public void onRender3D(RenderEvent event) {
 		if (event.is3D()) {
-			mc.theWorld.setWorldTime(time.getInputToLong());
+			long t = time.getInputToLong();
+			if (mc.theWorld.getWorldTime() != t) {
+				mc.theWorld.setWorldTime(t);
+			}
 		}
 	}
 	

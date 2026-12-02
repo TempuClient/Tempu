@@ -37,7 +37,9 @@ public class MixinGuiIngame {
 	
 	@Inject(method = "renderBossHealth", at = @At("HEAD"), cancellable = true)
 	public void renderBossHealth(CallbackInfo ci) {
-		ci.cancel();
+		Tweaks misc = (Tweaks) Tempu.instance.getModuleManager().getModule(Tweaks.class);
+		if (misc != null && misc.isEnabled() && misc.noBossBar.isToggled())
+			ci.cancel();
 	}
 	
 	@Inject(method = "renderPumpkinOverlay", at = @At("HEAD"), cancellable = true)

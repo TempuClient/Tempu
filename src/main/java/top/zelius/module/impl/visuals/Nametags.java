@@ -3,6 +3,7 @@ package top.zelius.module.impl.visuals;
 import java.awt.Color;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 
 import net.minecraft.client.network.NetworkPlayerInfo;
 import org.lwjgl.opengl.GL11;
@@ -43,6 +44,11 @@ public class Nametags extends Module {
   private BooleanValue durability = new BooleanValue("Durability", false);
   private BooleanValue distance = new BooleanValue("Distance", false);
   private BooleanValue showInvis = new BooleanValue("Show invis", true);
+  /** Solo se dibuja la armadura/items de jugadores a esta distancia o menos (es lo mas caro del render). */
+  private static final double ARMOR_RANGE = 20.0D;
+  private static final Pattern BAD_NAME = Pattern.compile(".*[-/|<>\\u0e22\\u0e07].*");
+  private final DecimalFormat healthFormat = new DecimalFormat("0.#");
+  private final DecimalFormat distanceFormat = new DecimalFormat("#.##");
   private float _x = 0.0F;
   private float _y = 0.0F;
   private float _z = 0.0F;
@@ -108,18 +114,20 @@ public class Nametags extends Module {
   }
 
   private String getHealth(EntityPlayer player) {
-    DecimalFormat decimalFormat = new DecimalFormat("0.#");
+    DecimalFormat decimalFormat = healthFormat;
     return mode.is("Percentage")
         ? decimalFormat.format(player.getHealth() * 5.0F + player.getAbsorptionAmount() * 5.0F)
         : decimalFormat.format(player.getHealth() / 2.0F + player.getAbsorptionAmount() / 2.0F);
   }
 
   private void drawNames(EntityPlayer player) {
-    float e = (float) getWidth(getPlayerName(player)) / 2.0F + 2.2F;
+    final String name = getPlayerName(player);
+    final String hp = getHealth(player);
+    float e = (float) getWidth(name) / 2.0F + 2.2F;
     float i;
-    e = i = (float) ((double) e + (getWidth(" " + getHealth(player)) / 2) + 2.5D);
+    e = i = (float) ((double) e + (getWidth(" " + hp) / 2) + 2.5D);
     float x = -e - 2.2F;
-    float z = (float) (getWidth(getPlayerName(player)) + 4);
+    float z = (float) (getWidth(name) + 4);
     if (mode.is("Percentage")) {
       RenderUtil.drawBorderedRect(x, -3.0F, e, 10.0F, 1.0F,
           (new Color(20, 20, 20, opacity.getInputToInt())).getRGB(),
@@ -132,12 +140,12 @@ public class Nametags extends Module {
 
     GlStateManager.disableDepth();
     if (mode.is("Percentage")) {
-      z += (float) (getWidth(getHealth(player)) + getWidth(" %") - 1);
+      z += (float) (getWidth(hp) + getWidth(" %") - 1);
     } else {
-      z += (float) (getWidth(getHealth(player)) + getWidth(" ") - 1);
+      z += (float) (getWidth(hp) + getWidth(" ") - 1);
     }
 
-    drawString(getPlayerName(player), i - z, 0.0F, 16777215);
+    drawString(name, i - z, 0.0F, 16777215);
 
     int blendColor;
     if (player.getHealth() > 10.0F) {
@@ -148,9 +156,9 @@ public class Nametags extends Module {
     }
 
     if (mode.is("Percentage")) {
-      drawString(getHealth(player) + "%", i - (float) getWidth(getHealth(player) + " %"), 0.0F, blendColor);
+      drawString(hp + "%", i - (float) getWidth(hp + " %"), 0.0F, blendColor);
     } else {
-      drawString(getHealth(player), i - (float) getWidth(getHealth(player) + " "), 0.0F, blendColor);
+      drawString(hp, i - (float) getWidth(hp + " "), 0.0F, blendColor);
     }
 
     GlStateManager.enableDepth();
@@ -192,7 +200,7 @@ public class Nametags extends Module {
     startDrawing(x, y, z, player);
     drawNames(player);
     GL11.glColor4d(1.0D, 1.0D, 1.0D, 1.0D);
-    if (armor.isToggled()) {
+    if (armor.isToggled() && mc.thePlayer.getDistanceToEntity(player) <= ARMOR_RANGE) {
       renderArmor(player);
     }
 
@@ -236,7 +244,7 @@ public class Nametags extends Module {
   private String getPlayerName(EntityPlayer player) {
     boolean isDistanceSettingToggled = distance.isToggled();
     return (isDistanceSettingToggled
-        ? (new DecimalFormat("#.##")).format(mc.thePlayer.getDistanceToEntity(player)) + "m "
+        ? distanceFormat.format(mc.thePlayer.getDistanceToEntity(player)) + "m "
         : "") + player.getDisplayName().getFormattedText();
   }
 
@@ -442,7 +450,7 @@ public class Nametags extends Module {
     String name = player.getName();
     if (name == null || name.isEmpty())
       return true;
-    if (name.matches(".*[-/|<>\\u0e22\\u0e07].*"))
+    if (BAD_NAME.matcher(name).matches())
       return true;
 
     NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(player.getUniqueID());

@@ -50,6 +50,8 @@ public class ModuleManager {
         new AutoTool(),
         new MidClick(),
         new Inventory(),
+        new PitBot(),
+        new QuickMaths(),
 
         // player
         new InvManager(),
