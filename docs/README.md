@@ -21,7 +21,7 @@ A lightweight Minecraft 1.8.9 Client built with Forge and SpongePowered Mixin.
 
 Get the latest version from the official releases page.
 
-**[Download TempuClient](https://git.zelius.top/Lambda/Tempu/releases)**
+**[Download TempuClient](https://github.com/TempuClient/Tempu/releases)**
 
 ## Installation
 
