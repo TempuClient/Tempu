@@ -33,7 +33,7 @@ Get the latest version from the official releases page.
 ## Building from Source
 
 ```bash
-git clone https://git.zelius.top/Lambda/Tempu.git
+git clone https://github.com/TempuClient/Tempu
 cd Tempu
 ./gradlew clean reobfJar
 ```
