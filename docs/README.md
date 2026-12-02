@@ -53,5 +53,3 @@ The compiled JAR will be available in `build/libs/`.
 See [LICENSE](LICENSE) for licensing information.
 
 ---
-
-<sub>Developed by [Zelius](https://zelius.top/about).</sub>
