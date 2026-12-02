@@ -54,4 +54,4 @@ See [LICENSE](LICENSE) for licensing information.
 
 ---
 
-<sub>Developed by [Zelius](https://git.zelius.top/zeliusdev).</sub>
+<sub>Developed by [Zelius](https://zelius.top/about).</sub>
