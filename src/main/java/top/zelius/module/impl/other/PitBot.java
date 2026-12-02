@@ -48,29 +48,12 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ScreenShotHelper;
 
-/**
- * PitBot: bot AFK de combate para Hypixel Pit (port de HypixelPitAutoGrinder).
- *
- * Fases: WALKING -> FALLING -> FIGHTING <-> GAPPING, con WAITING / PANIC / EVENT.
- * Mientras esta activo se abre una pantalla vacia que captura el input del usuario
- * (igual que el FakeGui original). Se detiene con ESC o con la tecla del modulo.
- *
- * Cambios:
- *  - Target Lowest Health: entre los jugadores al alcance de ataque elige al de menos vida.
- *  - Fix FIGHTING: el bot se quedaba quieto (atacaba pero no caminaba) porque tras
- *    stopWalking() o tras perder las teclas nunca volvia a pulsar adelante. Ahora
- *    se reanuda el movimiento mientras haya objetivo.
- *  - Major Event: al detectar un major event en el chat se queda en fase EVENT
- *    (quieto, sin pelear) hasta que termina.
- *  - Fix bloqueo tras morir: el click derecho (bloqueo con la espada) se soltaba solo en
- *    FIGHTING, asi que si quedaba pulsado al morir el bot caminaba lento hasta caer en PANIC.
- *    Ahora releaseUse() lo suelta en todas las fases salvo GAPPING y al morir/respawnear.
- */
+
 @ModuleInfo(name = "PitBot", category = Category.Other)
 public class PitBot extends Module {
 
 	private enum Phase {
-		WALKING, FALLING, FIGHTING, GAPPING, WAITING, PANIC, EVENT
+		WALKING, FALLING, FIGHTING, GAPPING, WAITING, PANIC
 	}
 
 	/* ------------------------------------------------------------ ajustes */
@@ -100,7 +83,7 @@ public class PitBot extends Module {
 	private final BooleanValue patrol = new BooleanValue("Patrol Middle", true);
 	private final BooleanValue lowestHealth = new BooleanValue("Target Low Health", true);
 	private final SliderValue lowHealthHearts = new SliderValue("Low Health Hearts", 4, 1, 10, 0.5);
-	private final BooleanValue waitMajorEvent = new BooleanValue("Wait On Major Event", true);
+	private final BooleanValue waitMajorEvent = new BooleanValue("No Patrol On Major Event", true);
 	private final BooleanValue visibleOnly = new BooleanValue("Visible Targets Only", true);
 	private final BooleanValue quitOnIssue = new BooleanValue("Quit On Issue", false);
 	private final BooleanValue screenshots = new BooleanValue("Screenshots", false);
@@ -132,6 +115,13 @@ public class PitBot extends Module {
 	private int gheadtickdelay;
 	private int fallticks;
 	private int spawny;
+	private int spawnTries;
+	private int recoveries;
+	private int recoverTicks;
+	private int stuckCheck;
+	private double stuckX;
+	private double stuckZ;
+	private volatile boolean stopRequested;
 	private boolean sessionpause;
 	private boolean abortEnable;
 	private boolean sprintResetting;
@@ -167,6 +157,13 @@ public class PitBot extends Module {
 	private long critWaitStart;
 
 	private static final int PANIC_WAIT_TICKS = 600;
+	private static final int WALK_TIMEOUT_TICKS = 500;
+	private static final int STUCK_CHECK_TICKS = 15;
+	private static final int MAX_RECOVERIES = 6;
+	private static final int MAX_SPAWN_TRIES = 2;
+	private static final int GAP_TIMEOUT_TICKS = 120;
+	private static final int PANIC_TRIES = 6;
+	private static final int PANIC_STEP = 40;
 
 	public PitBot() {
 		this.registerSetting(info, aimReach, attackReach, yawSmooth, pitchSmooth, jumpChance, strafeChance, cps,
@@ -205,6 +202,11 @@ public class PitBot extends Module {
 		sprintResetting = false;
 		majorEvent = false;
 		eventStart = 0L;
+		spawnTries = 0;
+		recoveries = 0;
+		recoverTicks = 0;
+		stuckCheck = 0;
+		stopRequested = false;
 		resetMovementState();
 		target = null;
 		tasks.clear();
@@ -237,7 +239,8 @@ public class PitBot extends Module {
 	@EventLink
 	public void onDisconnect(DisconnectionEvent e) {
 		if (isEnabled()) {
-			setToggled(false);
+			// no tocar la GUI desde el hilo de red: se apaga en el siguiente tick
+			stopRequested = true;
 		}
 	}
 
@@ -255,9 +258,10 @@ public class PitBot extends Module {
 
 	@EventLink
 	public void onPacket(PacketEvent e) {
-		if (e.getPacket() instanceof S02PacketChat && mc.thePlayer != null) {
+		final EntityPlayer self = mc.thePlayer;
+			if (e.getPacket() instanceof S02PacketChat && self != null) {
 			String msg = ((S02PacketChat) e.getPacket()).getChatComponent().getUnformattedText();
-			if (msg.contains(mc.thePlayer.getName())) {
+			if (msg.contains(self.getName())) {
 				newMentions.incrementAndGet();
 			}
 
@@ -308,8 +312,9 @@ public class PitBot extends Module {
 
 
 	private void tick(boolean start) {
-		if (abortEnable) {
+		if (abortEnable || stopRequested) {
 			abortEnable = false;
+			stopRequested = false;
 			setToggled(false);
 			return;
 		}
@@ -339,21 +344,24 @@ public class PitBot extends Module {
 				releaseUse();
 			}
 
-			if (majorEvent && waitMajorEvent.isToggled() && (phase == Phase.WALKING || phase == Phase.FALLING
-					|| phase == Phase.FIGHTING || phase == Phase.GAPPING)) {
-				enterEvent();
+			if (majorEvent && System.currentTimeMillis() - eventStart > eventMaxMinutes.getInputToInt() * 60000L) {
+				majorEvent = false;
+				say("Major event timeout, patrol resumed.");
 			}
 
 			if (mc.thePlayer.posY >= spawny && phasetick > 10 && phase != Phase.WALKING && phase != Phase.WAITING
-					&& phase != Phase.PANIC && phase != Phase.EVENT) {
+					&& phase != Phase.PANIC) {
 				onDeath();
 				return;
 			}
 		}
 
-		phasetick++;
-		if (gheadtickdelay > 0) {
-			gheadtickdelay--;
+		// tick() se llama en Pre y en Post: los contadores solo avanzan una vez por tick
+		if (start) {
+			phasetick++;
+			if (gheadtickdelay > 0) {
+				gheadtickdelay--;
+			}
 		}
 
 		switch (phase) {
@@ -361,7 +369,7 @@ public class PitBot extends Module {
 			waiting();
 			break;
 		case WALKING:
-			walking();
+			walking(start);
 			break;
 		case FALLING:
 			falling();
@@ -373,10 +381,7 @@ public class PitBot extends Module {
 			gapping(start);
 			break;
 		case PANIC:
-			panicking();
-			break;
-		case EVENT:
-			eventWaiting();
+			panicking(start);
 			break;
 		}
 	}
@@ -388,6 +393,7 @@ public class PitBot extends Module {
 		sprintResetting = false;
 		loop++;
 		phasetick = 0;
+		spawnTries = 0;
 		sametargetticks = 0;
 		fallticks = (int) rand(5, 20);
 		target = null;
@@ -437,56 +443,28 @@ public class PitBot extends Module {
 				if (!majorEvent) {
 					majorEvent = true;
 					eventStart = System.currentTimeMillis();
-					say("Major event detected, waiting until it ends.");
+					say("Major event detected, patrol disabled until it ends.");
 				}
 			} else if (majorEvent) {
 				majorEvent = false;
-				say("Major event ended.");
-			}
-		}
-	}
-
-	private void enterEvent() {
-		stopWalking();
-		sprintResetting = false;
-		tasks.clear();
-		target = null;
-		sametargetticks = 0;
-		releaseUse();
-		resetMovementState();
-		setPhase(Phase.EVENT);
-	}
-
-	private void eventWaiting() {
-		if (isWalking() || mc.gameSettings.keyBindSprint.isKeyDown()) {
-			stopWalking();
-		}
-		releaseUse();
-
-		if (majorEvent && System.currentTimeMillis() - eventStart > eventMaxMinutes.getInputToInt() * 60000L) {
-			majorEvent = false;
-			say("Major event timeout, resuming.");
-		}
-
-		if (!majorEvent || !waitMajorEvent.isToggled()) {
-			majorEvent = false;
-			if (mc.thePlayer.posY >= spawny - 3) {
-				ranvals = new double[] { random.nextInt(20), random.nextInt(30), random.nextInt(40), rand(0.5, 0.95),
-						rand(0.85, 0.95) };
-				center = new BlockPos(rand(-3, 3), mc.thePlayer.posY - rand(1, 10), rand(-3, 3));
-				fallticks = (int) rand(5, 20);
-				setPhase(Phase.WALKING);
-			} else {
-				setPhase(Phase.FIGHTING);
+				say("Major event ended, patrol resumed.");
 			}
 		}
 	}
 
 	/* ------------------------------------------------------------ fases */
 
-	private void walking() {
-		// mira al centro y camina hacia el
-		if (phasetick > ranvals[1] && mc.thePlayer.getDistanceSq(center) > 10) {
+	private void walking(boolean start) {
+		if (start) {
+			checkStuck();
+		}
+
+		if (recoverTicks > 0) {
+			// mientras se desatasca no apunta al centro: sigue con el nuevo rumbo
+			if (start) {
+				recoverTicks--;
+			}
+		} else if (phasetick > ranvals[1] && mc.thePlayer.getDistanceSq(center) > 10) {
 			float[] angles = fixedRotation(smoothRotations(aimRotations(center), ranvals[3], ranvals[4]),
 					new float[] { mc.thePlayer.rotationYaw, mc.thePlayer.rotationPitch });
 			mc.thePlayer.rotationYaw = angles[0];
@@ -495,9 +473,9 @@ public class PitBot extends Module {
 			}
 		}
 
-		if (phasetick > 240) {
-			stopWalking();
-			setPhase(Phase.PANIC);
+		if (phasetick > WALK_TIMEOUT_TICKS) {
+			walkFailed();
+			return;
 		}
 
 		if (phasetick == 15 + ranvals[0]) {
@@ -511,6 +489,63 @@ public class PitBot extends Module {
 		if (mc.thePlayer.fallDistance > 10) {
 			setKey(mc.gameSettings.keyBindJump, false);
 			setPhase(Phase.FALLING);
+		}
+	}
+
+	/** Cada STUCK_CHECK_TICKS comprueba que haya avanzado; si no, esta atascado. */
+	private void checkStuck() {
+		if (!isWalking() || recoverTicks > 0) {
+			stuckCheck = 0;
+			stuckX = mc.thePlayer.posX;
+			stuckZ = mc.thePlayer.posZ;
+			return;
+		}
+		if (++stuckCheck < STUCK_CHECK_TICKS) {
+			return;
+		}
+		stuckCheck = 0;
+		double moved = Math.hypot(mc.thePlayer.posX - stuckX, mc.thePlayer.posZ - stuckZ);
+		stuckX = mc.thePlayer.posX;
+		stuckZ = mc.thePlayer.posZ;
+
+		if (moved < 1.0D && mc.thePlayer.fallDistance < 2F) {
+			unstick();
+		} else if (moved > 3.0D) {
+			recoveries = 0;
+		}
+	}
+
+	/** Gira hacia un lado, salta y camina un rato con ese rumbo antes de volver a apuntar al centro. */
+	private void unstick() {
+		if (++recoveries > MAX_RECOVERIES) {
+			walkFailed();
+			return;
+		}
+		turnBy((random.nextBoolean() ? 1 : -1) * (float) rand(60, 120));
+		recoverTicks = (int) rand(12, 25);
+		startWalking();
+		setKey(mc.gameSettings.keyBindJump, true);
+		schedule((long) rand(150, 300), () -> setKey(mc.gameSettings.keyBindJump, false));
+	}
+
+	private void turnBy(float degrees) {
+		float[] f = fixedRotation(new float[] { mc.thePlayer.rotationYaw + degrees, mc.thePlayer.rotationPitch },
+				new float[] { mc.thePlayer.rotationYaw, mc.thePlayer.rotationPitch });
+		mc.thePlayer.rotationYaw = f[0];
+	}
+
+	/** No consiguio llegar al borde: primero /spawn (hasta MAX_SPAWN_TRIES veces), despues PANIC. */
+	private void walkFailed() {
+		stopWalking();
+		recoveries = 0;
+		recoverTicks = 0;
+		if (spawnTries < MAX_SPAWN_TRIES) {
+			spawnTries++;
+			say("Stuck while walking, going back to spawn (" + spawnTries + "/" + MAX_SPAWN_TRIES + ").");
+			spawnCommand();
+		} else {
+			say("Still stuck, panic mode.");
+			setPhase(Phase.PANIC);
 		}
 	}
 
@@ -565,7 +600,9 @@ public class PitBot extends Module {
 			tickscolided = 0;
 		}
 		if (mc.thePlayer.isCollidedHorizontally) {
-			tickscolided++;
+			if (start) {
+				tickscolided++;
+			}
 		} else {
 			tickscolided = 0;
 		}
@@ -596,7 +633,7 @@ public class PitBot extends Module {
 
 		if (target != null && (target.isDead || target.getHealth() <= 0
 				|| mc.thePlayer.getDistanceToEntity(target) > reach
-				|| (patrol.isToggled() && distFromHome(target) > leashDistance.getInput()))) {
+				|| (patrolActive() && distFromHome(target) > leashDistance.getInput()))) {
 			target = null;
 		}
 
@@ -607,7 +644,9 @@ public class PitBot extends Module {
 		if (target != null) {
 			if (newTarget != null) {
 				if (target == newTarget) {
-					sametargetticks++;
+					if (start) {
+							sametargetticks++;
+						}
 				} else {
 					sametargetticks = 0;
 					float distNew = mc.thePlayer.getDistanceToEntity(newTarget);
@@ -636,7 +675,7 @@ public class PitBot extends Module {
 		}
 
 		if (target == null) {
-			if (patrol.isToggled()) {
+			if (patrolActive()) {
 				patrol(start);
 			} else {
 				stopWalking();
@@ -765,7 +804,7 @@ public class PitBot extends Module {
 	}
 
 	private void updateLeash() {
-		if (!patrol.isToggled()) {
+		if (!patrolActive()) {
 			returning = false;
 			return;
 		}
@@ -892,6 +931,14 @@ public class PitBot extends Module {
 	}
 
 	private void gapping(boolean start) {
+		if (phasetick > GAP_TIMEOUT_TICKS) {
+			// algo salio mal (item que no se consume, etc.): vuelve a pelear
+			releaseUse();
+			startWalking();
+			gheadtickdelay = GHEAD_DELAY;
+			setPhase(Phase.FIGHTING);
+			return;
+		}
 		ItemStack held = mc.thePlayer.getHeldItem();
 		if (held != null && isConsumable(held)) {
 			if (start) {
@@ -917,18 +964,31 @@ public class PitBot extends Module {
 		}
 	}
 
-	private void panicking() {
-		if (phasetick > 200 && phasetick < 300) {
-			lookAt(new BlockPos(center.getX() + 1, center.getY() - 1, center.getZ()));
-		} else if (phasetick >= 350 && phasetick <= 600) {
-			lookAt(new BlockPos(center.getX() - 1, center.getY() - 1, center.getZ()));
-			if (phasetick == 360) {
-				setKey(mc.gameSettings.keyBindForward, true);
-			} else if (phasetick == 600) {
-				setKey(mc.gameSettings.keyBindForward, false);
-			}
-		} else if (phasetick > 700) {
-			if (quitOnIssue.isToggled()) {
+	private void panicking(boolean start) {
+		// si por lo que sea ya cayo al pit, no hay nada que arreglar
+		if (mc.thePlayer.posY < spawny - 3) {
+			stopWalking();
+			setPhase(Phase.FIGHTING);
+			return;
+		}
+		if (!start) {
+			return;
+		}
+
+		if (phasetick == 1) {
+			stopWalking();
+			return;
+		}
+		if (phasetick <= PANIC_TRIES * PANIC_STEP && phasetick % PANIC_STEP == 0) {
+			panicWiggle(phasetick / PANIC_STEP);
+			return;
+		}
+		if (phasetick > PANIC_TRIES * PANIC_STEP + 40) {
+			stopWalking();
+			if (spawnTries < MAX_SPAWN_TRIES) {
+				spawnTries++;
+				spawnCommand();
+			} else if (quitOnIssue.isToggled()) {
 				setToggled(false);
 				mc.thePlayer.sendQueue.handleDisconnect(new S40PacketDisconnect(new ChatComponentText("PitBot: quit")));
 			} else {
@@ -939,12 +999,18 @@ public class PitBot extends Module {
 		}
 	}
 
-	private void lookAt(BlockPos pos) {
-		float[] angles = fixedRotation(smoothRotations(aimRotations(pos), 0.95, 0.95),
-				new float[] { mc.thePlayer.rotationYaw, mc.thePlayer.rotationPitch });
-		mc.thePlayer.rotationYaw = angles[0];
+	/** Intento de salir de un atasco: impares miran al centro, pares giran al azar. */
+	private void panicWiggle(int attempt) {
+		if (attempt % 2 == 1) {
+			float goal = aimRotations(center)[0];
+			turnBy(MathHelper.wrapAngleTo180_float(goal - mc.thePlayer.rotationYaw));
+		} else {
+			turnBy((random.nextBoolean() ? 1 : -1) * (float) rand(90, 180));
+		}
+		startWalking();
+		setKey(mc.gameSettings.keyBindJump, true);
+		schedule((long) rand(150, 300), () -> setKey(mc.gameSettings.keyBindJump, false));
 	}
-
 
 	private void pauseSession(int ticks) {
 		mc.thePlayer.sendChatMessage("/l");
@@ -966,6 +1032,22 @@ public class PitBot extends Module {
 		this.phase = p;
 		this.phasetick = 0;
 		this.cachedNewTarget = null;
+		if (p == Phase.WALKING) {
+			recoveries = 0;
+			recoverTicks = 0;
+			stuckCheck = 0;
+			if (mc.thePlayer != null) {
+				stuckX = mc.thePlayer.posX;
+				stuckZ = mc.thePlayer.posZ;
+			}
+		} else if (p == Phase.FIGHTING) {
+			spawnTries = 0;
+		}
+	}
+
+	/** El patrol se apaga mientras dura un major event. */
+	private boolean patrolActive() {
+		return patrol.isToggled() && !(majorEvent && waitMajorEvent.isToggled());
 	}
 
 	private void setKey(KeyBinding key, boolean down) {
@@ -1055,9 +1137,9 @@ public class PitBot extends Module {
 
 	private EntityPlayer getTarget(double range, double attackRange, EntityPlayer skip) {
 		List<EntityPlayer> targets = new ArrayList<>(mc.theWorld.playerEntities).stream()
-				.filter(en -> !FriendUtil.isAFriend(en) && en != skip && !en.isDead && !en.isInvisible()
+				.filter(en -> en != mc.thePlayer && !FriendUtil.isAFriend(en) && en != skip && !en.isDead && !en.isInvisible()
 						&& mc.thePlayer.getDistanceToEntity(en) <= range
-						&& (!patrol.isToggled() || distFromHome(en) <= leashDistance.getInput())
+						&& (!patrolActive() || distFromHome(en) <= leashDistance.getInput())
 						&& en.posY < mc.thePlayer.posY + 8
 						&& en.posY > mc.thePlayer.posY - 8
 						&& (!visibleOnly.isToggled() || mc.thePlayer.canEntityBeSeen(en)))
