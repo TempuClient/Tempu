@@ -113,7 +113,6 @@ public class PitBot extends Module {
 	private final Random random = new Random();
 	private final List<Task> tasks = new ArrayList<>();
 	private final AtomicInteger newMentions = new AtomicInteger();
-	/** Senales de major event desde el hilo de red: true = empieza, false = termina. */
 	private final Queue<Boolean> eventSignals = new ConcurrentLinkedQueue<>();
 
 	private Phase phase = Phase.WALKING;
@@ -140,11 +139,9 @@ public class PitBot extends Module {
 	private long eventStart;
 	private long session;
 
-	/** Centro del pit (X/Z) alrededor del cual patrulla. */
 	private static final double HOME_X = 0.5;
 	private static final double HOME_Z = 0.5;
 
-	// patrulla
 	private boolean returning;
 	private double waypointX = Double.NaN;
 	private double waypointZ = Double.NaN;
@@ -153,14 +150,12 @@ public class PitBot extends Module {
 	private float idleYawGoal = Float.NaN;
 	private float idlePitchGoal;
 
-	// correccion de paredes
 	private int wallTicks;
 	private int wallReaction = 6;
 	private int clearTicks;
 	private int avoidDir;
 	private float avoidOffset;
 
-	// crits y autoclick
 	private EntityPlayer aimTarget;
 	private long aimSwitchStart;
 	private long aimSwitchLen = 800L;
@@ -171,7 +166,6 @@ public class PitBot extends Module {
 	private long nextClick;
 	private long critWaitStart;
 
-	/** Espera en el lobby tras un PANIC antes de /play pit: 30 s = 600 ticks. */
 	private static final int PANIC_WAIT_TICKS = 600;
 
 	public PitBot() {
@@ -184,7 +178,6 @@ public class PitBot extends Module {
 
 	@Override
 	public void onEnable() {
-		// nunca arrancar sin mundo (p.ej. al restaurar la config al abrir el juego)
 		if (!PlayerUtil.inGame()) {
 			abortEnable = true;
 			return;
@@ -243,7 +236,6 @@ public class PitBot extends Module {
 
 	@EventLink
 	public void onDisconnect(DisconnectionEvent e) {
-		// al desconectar el bot se apaga; no debe retomar solo al volver a entrar
 		if (isEnabled()) {
 			setToggled(false);
 		}
@@ -269,10 +261,7 @@ public class PitBot extends Module {
 				newMentions.incrementAndGet();
 			}
 
-			// Major event: el anuncio del servidor empieza por "MAJOR EVENT".
-			// Se exige startsWith para que un jugador no pueda activarlo escribiendolo en el chat.
-			// Si en tu servidor el formato es distinto, ajusta estas dos condiciones.
-			// Hypixel manda los colores como codigos de seccion dentro del texto, hay que quitarlos
+
 			String up = msg.replaceAll("(?i)\u00a7[0-9A-FK-OR]", "").trim().toUpperCase();
 			if (up.startsWith("MAJOR EVENT")) {
 				eventSignals.add(!up.contains("ENDED"));
@@ -286,7 +275,6 @@ public class PitBot extends Module {
 			return;
 		}
 
-		// el click corre en cada frame de render (no solo cada tick) para que el CPS sea real
 		if (e.is3D()) {
 			if (phase == Phase.FIGHTING && target != null && !mc.thePlayer.isDead
 					&& !mc.thePlayer.isUsingItem()) {
@@ -318,10 +306,7 @@ public class PitBot extends Module {
 
 	/* ------------------------------------------------------------ bucle principal */
 
-	/**
-	 * El bot original corria su logica en START y en END del tick de cliente
-	 * (dos veces por tick); se mantiene igual para conservar los tiempos.
-	 */
+
 	private void tick(boolean start) {
 		if (abortEnable) {
 			abortEnable = false;
@@ -335,7 +320,6 @@ public class PitBot extends Module {
 			return;
 		}
 		if (mc.thePlayer.isDead) {
-			// muerto: soltar el click derecho para no respawnear bloqueando
 			setKey(mc.gameSettings.keyBindUseItem, false);
 			return;
 		}
@@ -351,12 +335,10 @@ public class PitBot extends Module {
 
 			processEventSignals();
 
-			// fuera de GAPPING nunca debe haber click derecho / bloqueo activo
 			if (phase != Phase.GAPPING) {
 				releaseUse();
 			}
 
-			// durante un major event nos quedamos quietos (salvo en WAITING/PANIC/EVENT)
 			if (majorEvent && waitMajorEvent.isToggled() && (phase == Phase.WALKING || phase == Phase.FALLING
 					|| phase == Phase.FIGHTING || phase == Phase.GAPPING)) {
 				enterEvent();
@@ -476,13 +458,11 @@ public class PitBot extends Module {
 	}
 
 	private void eventWaiting() {
-		// quieto mientras dure el evento
 		if (isWalking() || mc.gameSettings.keyBindSprint.isKeyDown()) {
 			stopWalking();
 		}
 		releaseUse();
 
-		// seguro: si nunca llega el mensaje de fin, no quedarse eternamente
 		if (majorEvent && System.currentTimeMillis() - eventStart > eventMaxMinutes.getInputToInt() * 60000L) {
 			majorEvent = false;
 			say("Major event timeout, resuming.");
@@ -491,7 +471,6 @@ public class PitBot extends Module {
 		if (!majorEvent || !waitMajorEvent.isToggled()) {
 			majorEvent = false;
 			if (mc.thePlayer.posY >= spawny - 3) {
-				// seguimos en el spawn: repetir la ruta normal hacia el centro
 				ranvals = new double[] { random.nextInt(20), random.nextInt(30), random.nextInt(40), rand(0.5, 0.95),
 						rand(0.85, 0.95) };
 				center = new BlockPos(rand(-3, 3), mc.thePlayer.posY - rand(1, 10), rand(-3, 3));
@@ -516,7 +495,6 @@ public class PitBot extends Module {
 			}
 		}
 
-		// PANIC si lleva demasiado sin llegar (posible staff check)
 		if (phasetick > 240) {
 			stopWalking();
 			setPhase(Phase.PANIC);
@@ -560,7 +538,6 @@ public class PitBot extends Module {
 	}
 
 	private void fighting(boolean start) {
-		// slots: comida si hace falta curarse, si no la espada
 		for (int slot = 8; slot >= 0; slot--) {
 			ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
 			if (stack == null) {
@@ -580,7 +557,6 @@ public class PitBot extends Module {
 			}
 		}
 
-		// para no parecer sospechoso: atascado contra una pared
 		int maxCol = maxCollided.getInputToInt();
 		if (tickscolided == maxCol) {
 			target = getTarget(aimReach.getInput(), attackReach.getInput(), target);
@@ -594,17 +570,14 @@ public class PitBot extends Module {
 			tickscolided = 0;
 		}
 
-		// correccion legit de paredes (reemplaza el salto automatico al chocar)
 		wallAvoidance(start);
 
-		// saltos aleatorios
 		if (random.nextDouble() <= jumpChance.getInput() / 100.0D
 				&& mc.thePlayer.onGround) {
 			setKey(mc.gameSettings.keyBindJump, true);
 			schedule(100, () -> setKey(mc.gameSettings.keyBindJump, false));
 		}
 
-		// strafes aleatorios
 		double strafe = strafeChance.getInput() / 100.0D;
 		if (random.nextDouble() <= strafe) {
 			final KeyBinding side = random.nextDouble() <= strafe / 2 ? mc.gameSettings.keyBindRight
@@ -613,17 +586,14 @@ public class PitBot extends Module {
 			schedule((long) rand(200, 700), () -> setKey(side, false));
 		}
 
-		// arreglo de blockhit
 		if (mc.thePlayer.isUsingItem()) {
 			releaseUse();
 			return;
 		}
 
-		// objetivo
 		double reach = aimReach.getInput();
 		double attack = attackReach.getInput();
 
-		// descartar un objetivo muerto o fuera de rango (evita apuntar a un cadaver)
 		if (target != null && (target.isDead || target.getHealth() <= 0
 				|| mc.thePlayer.getDistanceToEntity(target) > reach
 				|| (patrol.isToggled() && distFromHome(target) > leashDistance.getInput()))) {
@@ -655,19 +625,16 @@ public class PitBot extends Module {
 			target = newTarget;
 		}
 
-		// para no quedarse pegado a un NPC
 		if (sametargetticks >= 500) {
 			sametargetticks = 0;
 			target = getTarget(reach, attack, target);
 		}
 
-		// correa: si se alejo demasiado, volver al medio y solo pelear lo que tenga encima
 		updateLeash();
 		if (returning && target != null && mc.thePlayer.getDistanceToEntity(target) > attack) {
 			target = null;
 		}
 
-		// apuntar y moverse
 		if (target == null) {
 			if (patrol.isToggled()) {
 				patrol(start);
@@ -675,8 +642,7 @@ public class PitBot extends Module {
 				stopWalking();
 			}
 		} else {
-			// FIX: antes solo se llamaba a stopWalking() y nunca se volvia a caminar, asi que el
-			// bot atacaba parado. Tambien cubre teclas soltadas por la pantalla o por un respawn.
+
 			if (!sprintResetting && (!isWalking() || !mc.gameSettings.keyBindSprint.isKeyDown())) {
 				startWalking();
 			}
@@ -685,11 +651,9 @@ public class PitBot extends Module {
 			}
 		}
 
-		// atacar
 		if (start && target != null) {
 			critJump(attack);
 
-			// resetear sprint
 			if (mc.thePlayer.getDistanceToEntity(target) <= attack && phasetick % randomsprintresticks == 0) {
 				setKey(mc.gameSettings.keyBindForward, false);
 				setKey(mc.gameSettings.keyBindSprint, false);
@@ -708,10 +672,7 @@ public class PitBot extends Module {
 
 	/* ------------------------------------------------------------ crits y autoclick */
 
-	/**
-	 * Salta cuando el rival esta por entrar en rango para pegar crits. Tras aterrizar espera un
-	 * retardo aleatorio (no es un bunny-hop perfecto) y la tecla se suelta a los pocos ms.
-	 */
+
 	private void critJump(double attack) {
 		if (!critJump.isToggled()) {
 			return;
@@ -727,27 +688,19 @@ public class PitBot extends Module {
 			setKey(mc.gameSettings.keyBindJump, true);
 			schedule((long) rand(70, 140), () -> setKey(mc.gameSettings.keyBindJump, false));
 			critDelay = (int) rand(1, 4);
-			// no todos los saltos buscan crit, como una persona
 			critArmed = random.nextDouble() < critChance.getInput() / 100.0D;
 			groundTicks = 0;
 		}
 	}
 
-	/**
-	 * Click con temporizador (intervalo segun CPS con variacion y alguna pausa corta). Golpea solo
-	 * si la mira esta sobre el hitbox; si esta cerca pero sin mira, solo balancea el brazo. Con
-	 * crits activos espera a que el jugador este cayendo (fallDistance > 0); si no logra saltar
-	 * en un rato, pega igual para no quedarse sin atacar.
-	 */
+
 	private void autoClick(double attack) {
 		long now = System.currentTimeMillis();
 		if (now < nextClick) {
 			return;
 		}
 
-		// Golpe real: el mismo que haria un click normal. Solo se pega si la mira vanilla
-		// (que respeta el alcance del cliente / modulo Reach) esta sobre un jugador. Asi nunca se
-		// manda un ataque a una distancia que el servidor no acepta.
+
 		Entity over = mc.objectMouseOver != null ? mc.objectMouseOver.entityHit : null;
 		boolean hit = over instanceof EntityPlayer && !FriendUtil.isAFriend((EntityPlayer) over);
 
@@ -757,7 +710,6 @@ public class PitBot extends Module {
 			return;
 		}
 
-		// spam de clicks: ya no se espera a caer para pegar (esa espera frenaba el CPS)
 		critWaitStart = 0L;
 
 		mc.thePlayer.swingItem();
@@ -765,7 +717,6 @@ public class PitBot extends Module {
 			mc.playerController.attackEntity(mc.thePlayer, over);
 		}
 
-		// CPS aleatorio dentro del rango configurado, con poca variacion entre clicks
 		double minCps = Math.max(1, cps.getInputMinToInt());
 		double maxCps = Math.max(minCps, cps.getInputMaxToInt());
 		double cpsNow = rand(minCps, maxCps);
@@ -776,7 +727,6 @@ public class PitBot extends Module {
 		nextClick = now + (long) delay;
 	}
 
-	/** True si la mira actual cruza el hitbox del rival dentro del alcance y sin bloques en medio. */
 	private boolean canHit(EntityPlayer en, double reach) {
 		if (!mc.thePlayer.canEntityBeSeen(en)) {
 			return false;
@@ -788,7 +738,6 @@ public class PitBot extends Module {
 		return box.isVecInside(eye) || box.calculateIntercept(eye, end) != null;
 	}
 
-	/* ------------------------------------------------------------ patrulla y paredes */
 
 	private double distFromHome(Entity e) {
 		return Math.hypot(e.posX - HOME_X, e.posZ - HOME_Z);
@@ -815,7 +764,6 @@ public class PitBot extends Module {
 		avoidOffset = 0F;
 	}
 
-	/** Histeresis: pasa a "volver" al superar la correa y deja de volver al entrar al radio de patrulla. */
 	private void updateLeash() {
 		if (!patrol.isToggled()) {
 			returning = false;
@@ -829,14 +777,10 @@ public class PitBot extends Module {
 		}
 	}
 
-	/**
-	 * Sin objetivo: si esta lejos del medio vuelve; si esta dentro del radio camina a puntos
-	 * aleatorios, hace pausas y mira alrededor de forma suave.
-	 */
+
 	private void patrol(boolean start) {
 		double fromHome = distFromHome(mc.thePlayer);
 
-		// lejos del medio: volver
 		if (returning || fromHome > patrolRadius.getInput()) {
 			waypointX = Double.NaN;
 			waypointZ = Double.NaN;
@@ -849,7 +793,6 @@ public class PitBot extends Module {
 			return;
 		}
 
-		// pausa: quieto, mirando un poco alrededor
 		if (patrolPause > 0) {
 			if (start) {
 				patrolPause--;
@@ -862,7 +805,6 @@ public class PitBot extends Module {
 			return;
 		}
 
-		// elegir un punto nuevo dentro del radio
 		if (Double.isNaN(waypointX)) {
 			double ang = rand(0, Math.PI * 2);
 			double r = Math.sqrt(random.nextDouble()) * patrolRadius.getInput() * 0.8;
@@ -906,7 +848,6 @@ public class PitBot extends Module {
 		rotateTo(new float[] { yaw, 6F });
 	}
 
-	/** Giro suave con el mismo suavizado y GCD que usa el apuntado. */
 	private void rotateTo(float[] desired) {
 		float[] t = smoothRotations(desired, yawSmooth.getInput() / 10, pitchSmooth.getInput() / 10);
 		float[] f = fixedRotation(t, new float[] { mc.thePlayer.rotationYaw, mc.thePlayer.rotationPitch });
@@ -914,11 +855,7 @@ public class PitBot extends Module {
 		mc.thePlayer.rotationPitch = f[1];
 	}
 
-	/**
-	 * Pared enfrente (como lo haria una persona): tarda unos ticks en reaccionar, intenta un
-	 * salto; si no alcanza, gira la camara hacia un lado y rodea. Al despejarse, el giro se
-	 * deshace de a poco. Cuenta una vez por tick (solo en START).
-	 */
+
 	private void wallAvoidance(boolean start) {
 		if (!start) {
 			return;
@@ -981,7 +918,6 @@ public class PitBot extends Module {
 	}
 
 	private void panicking() {
-		// intenta pasar un staff check pareciendo legit
 		if (phasetick > 200 && phasetick < 300) {
 			lookAt(new BlockPos(center.getX() + 1, center.getY() - 1, center.getZ()));
 		} else if (phasetick >= 350 && phasetick <= 600) {
@@ -1009,7 +945,6 @@ public class PitBot extends Module {
 		mc.thePlayer.rotationYaw = angles[0];
 	}
 
-	/* ------------------------------------------------------------ acciones */
 
 	private void pauseSession(int ticks) {
 		mc.thePlayer.sendChatMessage("/l");
@@ -1037,10 +972,7 @@ public class PitBot extends Module {
 		KeyBinding.setKeyBindState(key.getKeyCode(), down);
 	}
 
-	/**
-	 * Suelta el click derecho y deja de usar el item (evita quedarse bloqueando con la espada,
-	 * lo que ralentiza al bot hasta que salta el PANIC).
-	 */
+
 	private void releaseUse() {
 		setKey(mc.gameSettings.keyBindUseItem, false);
 		if (mc.thePlayer != null && mc.thePlayer.isUsingItem()) {
@@ -1079,7 +1011,6 @@ public class PitBot extends Module {
 		}
 	}
 
-	/* ------------------------------------------------------------ planificador (sustituye javax.swing.Timer) */
 
 	private static final class Task {
 		final long due;
@@ -1113,14 +1044,11 @@ public class PitBot extends Module {
 		}
 	}
 
-	/* ------------------------------------------------------------ objetivos y apuntado */
 
-	/** Vida efectiva del jugador (vida + absorcion de manzanas doradas). */
 	private float health(EntityLivingBase en) {
 		return en.getHealth() + en.getAbsorptionAmount();
 	}
 
-	/** True si la vida (con absorcion) esta por debajo del umbral de corazones configurado. */
 	private boolean isLowHealth(EntityLivingBase en) {
 		return health(en) < lowHealthHearts.getInput() * 2.0D;
 	}
@@ -1140,8 +1068,7 @@ public class PitBot extends Module {
 				.filter(en -> mc.thePlayer.getDistanceToEntity(en) <= attackRange).collect(Collectors.toList());
 
 		if (lowestHealth.isToggled()) {
-			// al alcance de ataque: si alguno esta por debajo del umbral de corazones, ese tiene prioridad
-			// (entre varios, el de menos vida)
+
 			List<EntityPlayer> low = attackTargets.stream().filter(this::isLowHealth).collect(Collectors.toList());
 			if (!low.isEmpty()) {
 				low.sort(Comparator.<EntityPlayer>comparingDouble(en -> health(en))
@@ -1149,14 +1076,12 @@ public class PitBot extends Module {
 				return low.get(0);
 			}
 		}
-		// sin nadie con poca vida: el que este mas cerca de la mira
 		attackTargets.sort(Comparator.comparingDouble(
 				en -> Math.abs(angleDifference(targetRotations(en)[0], mc.thePlayer.rotationYaw))));
 
 		if (!attackTargets.isEmpty()) {
 			return attackTargets.get(0);
 		} else if (!targets.isEmpty()) {
-			// nadie al alcance: acercarse al mas cercano
 			return targets.get(0);
 		}
 		return null;
@@ -1165,8 +1090,7 @@ public class PitBot extends Module {
 	private void aim(EntityPlayer en, double yawSm, double pitchSm) {
 		long now = System.currentTimeMillis();
 		if (en != aimTarget) {
-			// cambio de objetivo: pequeño tiempo de reaccion y la camara arranca despacio
-			// y acelera de a poco, como una mano real (no un snap instantaneo)
+
 			aimTarget = en;
 			aimSwitchStart = now;
 			aimSwitchLen = Math.max(1L, (long) (switchSmoothMs.getInput() * rand(0.7, 1.3)));
@@ -1182,14 +1106,12 @@ public class PitBot extends Module {
 		tr[0] += avoidOffset;
 
 		if (p >= 1.0D) {
-			// cerca y todavia fuera del hitbox: corregir mas rapido para no fallar golpes
 			double attack = attackReach.getInput();
 			if (mc.thePlayer.getDistanceToEntity(en) <= attack + 1.5 && !canHit(en, attack + 0.5)) {
 				yawSm = Math.max(1.0D, yawSm - 2.5D);
 				pitchSm = Math.max(1.0D, pitchSm - 3.5D);
 			}
 		} else {
-			// durante la transicion: suavizado alto que baja hasta el valor configurado
 			double e = p * p;
 			if (yawSm < 9.3D) {
 				yawSm = 9.3D + (yawSm - 9.3D) * e;
@@ -1201,7 +1123,6 @@ public class PitBot extends Module {
 
 		float[] t = smoothRotations(tr, yawSm / 10, pitchSm / 10);
 
-		// limite de velocidad de giro por llamada: crece con la transicion
 		float maxYaw = (float) (3.0D + 37.0D * Math.pow(p, 1.5D));
 		float maxPitch = maxYaw * 0.6F;
 		float dYaw = Math.max(-maxYaw, Math.min(maxYaw, angleDifference(t[0], mc.thePlayer.rotationYaw)));
@@ -1225,13 +1146,9 @@ public class PitBot extends Module {
 		return new float[] { yaw, pitch };
 	}
 
-	/**
-	 * Apunta a un punto dentro del hitbox (a la altura de la mira, limitado al torso) en vez de
-	 * a un offset fijo, y anticipa un poco el movimiento del rival.
-	 */
+
 	private float[] targetRotations(Entity q) {
 		AxisAlignedBB bb = q.getEntityBoundingBox();
-		// sin anticipacion de cerca (ahi desplazaba la mira fuera del hitbox)
 		double lead = mc.thePlayer.getDistanceToEntity(q) > 2.5F ? 0.5D : 0.0D;
 		double vx = Math.max(-0.5D, Math.min(0.5D, q.posX - q.lastTickPosX)) * lead;
 		double vz = Math.max(-0.5D, Math.min(0.5D, q.posZ - q.lastTickPosZ)) * lead;
@@ -1267,7 +1184,6 @@ public class PitBot extends Module {
 		return MathHelper.wrapAngleTo180_float(a - b);
 	}
 
-	/** Ajusta la rotacion al GCD de la sensibilidad del raton (como un movimiento real). */
 	private float[] fixedRotation(float[] rotations, float[] last) {
 		float f = mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
 		float gcd = f * f * f * 1.2F;
@@ -1278,7 +1194,6 @@ public class PitBot extends Module {
 		return new float[] { last[0] + (deltaYaw - (deltaYaw % gcd)), last[1] + (deltaPitch - (deltaPitch % gcd)) };
 	}
 
-	/* ------------------------------------------------------------ items */
 
 	private boolean isConsumable(ItemStack s) {
 		return isGoldenApple(s) || isGoldenHead(s) || isSoup(s) || isBakedPotato(s) || isOlympusPotion(s);
@@ -1316,7 +1231,6 @@ public class PitBot extends Module {
 		return false;
 	}
 
-	/* ------------------------------------------------------------ utilidades */
 
 	private double rand(double min, double max) {
 		return min + (max - min) * random.nextDouble();
@@ -1331,9 +1245,7 @@ public class PitBot extends Module {
 		return minutes(seconds) + (rem < 10 ? ":0" + rem : ":" + rem);
 	}
 
-	/* ------------------------------------------------------------ pantalla que captura el input */
 
-	/** Equivalente al FakeGui: evita que el usuario toque teclas mientras el bot juega. */
 	private static final class PitBotScreen extends GuiScreen {
 		private final PitBot module;
 

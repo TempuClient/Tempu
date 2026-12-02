@@ -44,7 +44,6 @@ public class Nametags extends Module {
   private BooleanValue durability = new BooleanValue("Durability", false);
   private BooleanValue distance = new BooleanValue("Distance", false);
   private BooleanValue showInvis = new BooleanValue("Show invis", true);
-  /** Solo se dibuja la armadura/items de jugadores a esta distancia o menos (es lo mas caro del render). */
   private static final double ARMOR_RANGE = 20.0D;
   private static final Pattern BAD_NAME = Pattern.compile(".*[-/|<>\\u0e22\\u0e07].*");
   private final DecimalFormat healthFormat = new DecimalFormat("0.#");
